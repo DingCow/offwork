@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 70" preserveAspectRatio="none" shape-rendering="crispEdges">
+<defs>
+<linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#574899"/><stop offset=".57" stop-color="#ec8d9f"/><stop offset="1" stop-color="#ffcd86"/></linearGradient>
+<pattern id="windows" width="7" height="6" patternUnits="userSpaceOnUse"><rect width="2" height="3" fill="#ffd197"/></pattern></defs>
+<path fill="url(#dusk)" d="M0 0h180v70H0z"/>
+<circle fill="#ffefa2" cx="152" cy="49" r="13"/>
+<path fill="#ffd4bb" d="M4 33h28v1H4zm7-3h14v3H11zm112 10h27v1h-27zm9-2h10v2h-10zM45 6h2v2h-2zm117 9h2v2h-2z"/>
+<path fill="#bb7099" d="M0 40h9v7h14v9h19v-9h11v14h65V48h14v5h19v9h17V41h12v29H0z"/>
+<path fill="#604880" d="M0 49h14v11h7V45h11v19h11v-9h20v7h72v-5h9v7h12v-8h10v-9h14v23H0z"/>
+<path fill="url(#windows)" d="M0 51h12v19H0zm22-4h8v23h-8zm136 11h7v12h-7zm10-9h12v21h-12z"/>
+<path fill="#3a315d" d="M0 67h180v3H0zM25 45v-7h1v7zm148 2v-9h1v9z"/>
+</svg>
