@@ -81,3 +81,18 @@
 .board .nameplate.silver{
   background:linear-gradient(155deg,#f2fbff,#c0d3e9 48%,#e6f3ff 68%,#91abce);
 }
+
+/* Compact identity strip for cards and the roster. */
+#skill-tip{width:min(280px,calc(100vw - 20px))}
+#skill-tip .skill-title{min-height:2.65em;padding-block:.26em;border:0}
+#skill-tip .skill-title span{color:#302143;background:transparent;font-size:1em;padding:0;font-weight:700}
+#skill-tip .tip-close{top:50%;transform:translateY(-50%)}
+#skill-tip:has(.focus-row) .tip-close{top:1.45em}
+#skill-tip .focus-row{gap:.4em}
+.directory{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.directory-name{padding:8px;text-align:center;border-radius:7px;color:#332146;font-weight:800;background:var(--tint)}
+.echo-target strong{display:flex;align-items:center;justify-content:space-between;flex:auto}
+@media(max-height:680px){
+  #skill-tip:not(.from-roster){top:env(safe-area-inset-top,0px)}
+  #skill-tip .skill-title{min-height:2.3em;padding-block:.1em}
+}
