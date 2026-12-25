@@ -36,8 +36,8 @@
   box-shadow:inset 0 0 0 .8cqw #543454,inset 0 0 0 1.5cqw #ffda96;
 }
 .board .slot.blank,.board.deploy .slot.blank:not(.locked){
-  background:#ffda9e url(desk.svg) center/100% 100%;color:#254561;
-  padding:0 1.5cqw 5.4cqw 0;border-color:#67415a;box-shadow:0 2px #8a4d53;
+  background:#fff3cbab;color:#754653;font-size:7cqw;
+  padding:0;border:2px dashed #925761;box-shadow:inset 0 2px #74384f22;
 }
 .board .slot.locked{
   background:linear-gradient(90deg,transparent 41%,#ffe1b049 41% 59%,transparent 59%),
@@ -64,3 +64,20 @@
 @media(prefers-reduced-motion:reduce){.board.preparing .slot.blank{animation:none!important}}
 /* Leave space for both the full roster and the three-button skill bar. */
 .field{width:min(100vw,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 2.14))}
+.board .slot[hidden]{display:none}
+.board .nameplate.silver{
+  color:#243552;border-color:#f6fbff;
+  background:linear-gradient(158deg,#fff 5%,#e5f1ff 32%,#aec5df 64%,#eff6ff);
+  box-shadow:0 0 0 1.5px #343254,inset 0 -4px #7d8fae,0 3px #291c40;
+}
+.nameplate.silver b{text-shadow:0 1px white}
+.nameplate.silver em{background:#38476b}
+.nameplate.silver.evolved{outline:2px solid var(--aura)}
+.board .slot.blank.match{background:#adf7d3}
+.board.preparing .slot.blank:is([data-slot="0"],[data-slot="1"]){background:#d1ffdf;color:#145950}
+.board .nameplate.gold:not(.evolved){
+  background:linear-gradient(155deg,#fffad6,#ffe173 55%,#ffb12c);
+}
+.board .nameplate.silver{
+  background:linear-gradient(155deg,#f2fbff,#c0d3e9 48%,#e6f3ff 68%,#91abce);
+}

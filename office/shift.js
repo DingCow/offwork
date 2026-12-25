@@ -40,3 +40,30 @@ export function play(context, event) {
   source.start()
   return true
 }
+
+// Start a single renderer while the title screen is visible. A failed warm-up can retry.
+let ready
+export function warmup() {
+  if (!ready) {
+    ready = import('../render-BZDODui5.js')
+      .then(module => module.at.renderer())
+      .catch(error => { ready = undefined; throw error })
+  }
+  return ready
+}
+export async function enter() {
+  const button = document.querySelector('#overlay [data-action="start"], .start')
+  const label = button?.innerHTML
+  if (button) {
+    button.disabled = true
+    button.textContent = '正在开工…'
+  }
+  try {
+    return await warmup()
+  } finally {
+    if (button) {
+      button.disabled = false
+      button.innerHTML = label
+    }
+  }
+}
