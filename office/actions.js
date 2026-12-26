@@ -1,15 +1,16 @@
+import { extension } from "./targeting.js"
 import { pitch, vertical } from "./route.js"
 // A short wind-up on the card and a separate contact pose on the job.
 // Keep the prop upright even when the job is below or behind the card.
 const moves = {
   蹲坑:   ['roll',  '#ff9c83', '厕纸滚滚'],
-  刷手机: ['phone', '#45def8', '滑屏连刷'],
+  刷手机: ['phone', '#45def8', '自拍杆连戳'],
   聊天:   ['talk',  '#cea2ff', '消息轰炸'],
   闲逛:   ['shoe',  '#66e6b3', '绕圈快走'],
   刘丁牧: ['keyboard','#ffc059','键盘重拍'],
   刘博闻: ['bank', '#c6a9ff', '刷卡飞镖'],
   张文庆: ['stamp', '#ff7969', '全员盖章'],
-  黄智恒: ['ice',   '#78e7ff', '冷气直吹'],
+  黄智恒: ['ice',   '#78e7ff', '冰锥连戳'],
   黄可:   ['check', '#72f5bb', '批量通过'],
   刘琳:   ['coin',  '#ffda56', '人情到账'],
   赖宏:   ['baton','#ff91b1', '旋转清场']
@@ -24,25 +25,24 @@ const active = new WeakMap()
 export function paintAttacks(ctx, game, time, fallback) {
   if (!active.has(game)) active.set(game, new Map())
   const poses = active.get(game)
+  // A brief jab can start and land between renders at 2x. Draw it from
+  // the attacker's motion, which outlives the pending damage record.
+  for(const [seat,h] of game.team.entries()){
+    const card=game.leaders[h]??game.slots[seat]
+    const motion=card?.motion
+    if(!motion?.stroke)continue
+    const age=time-motion.t
+    if(age>=0 && age<motion.stroke.life)
+      draw(ctx,moves[card.name],motion.origin,motion.origin,age,motion)
+  }
   for (const shot of game.shots) {
+    if (shot.burst) continue
     const move = moves[shot.name]
-    if (!move || shot.style === 'skill' || shot.effect === 'bounce' || shot.effect === 'paper') {
+    if (!move || shot.style === 'line' || shot.style === 'skill' || shot.effect === 'bounce' || shot.effect === 'paper') {
       fallback(shot, Math.min(1,Math.max(0,(time-shot.t)/(shot.duration??.25))))
       continue
     }
-    if (shot.secondary) {
-      if (shot.style === 'line') {
-        ctx.save()
-        ctx.strokeStyle=move[1]
-        ctx.lineWidth=4
-        ctx.beginPath()
-        ctx.moveTo(...shot.from)
-        ctx.lineTo(...shot.target.pt)
-        ctx.stroke()
-        ctx.restore()
-      }
-      continue
-    }
+    if (shot.secondary) continue
     const id=shot.from.join(',')
     if (poses.get(id)?.shot !== shot) {
       // Keep range calculations at the footprint centre. The drawn hand is
@@ -59,17 +59,17 @@ export function paintAttacks(ctx, game, time, fallback) {
   for (const [id,pose] of poses) {
     const {shot,move}=pose
     const age=time-shot.t
-    if (age<0 || age>=.56) {
+    if (age<0 || age>=(shot.stroke?.life??.56)) {
       poses.delete(id)
       continue
     }
     // Freeze the impact location instead of dragging a completed hit with the enemy.
     if (age>=.25 && !pose.end) pose.end=shot.target.pt
-    draw(ctx,move,pose.origin,pose.end??shot.target.pt,age)
+    draw(ctx,move,pose.origin,pose.end??shot.target.pt,age,shot)
   }
 }
 
-function draw(c,[kind,color],from,to,age) {
+function draw(c,[kind,color],from,to,age,shot) {
   const [x,y]=from
   const dx=to[0]-x, dy=to[1]-y
   const angle=Math.atan2(dy,dx)
@@ -122,7 +122,7 @@ function draw(c,[kind,color],from,to,age) {
     word(str,a,b,ink,13)
   }
   // The acting figure lifts first, then momentum follows through on impact.
-  if(tail>0 && tail<.63){
+  if(!shot.stroke && tail>0 && tail<.63){
     const burst=tail/.63
     for(let j=0;j<5;j++)local(dx,dy,j*tau/5,()=>{
       path([10+burst*16,0,19+burst*7,0],3,white)
@@ -143,20 +143,62 @@ function draw(c,[kind,color],from,to,age) {
       })
       break
     case 'phone':
-      local(0,0,angle,()=>{
-        for(const offset of [-6,6])path([16,offset,reach*u,offset],3,color)
-        for(let k=0;k<3;k++){
-          const d=reach*((age*3+k/3)%1)*u
-          path([d-5,-6,d,0,d-5,6],2.5,white)
+    case 'ice': {
+      const stroke=shot.stroke
+      const progress=extension(stroke,age)
+      const ice=kind==='ice'
+      const tip=26+(stroke.reach-26)*progress
+      const grip=4+progress*10
+      const accent=stroke.finish?'#ffda59':color
+      const after=age-stroke.duration
+      local(0,0,stroke.angle,()=>{
+        // Speed lines stay parallel to the actual hit strip.
+        if(progress>.22)for(const sign of [-1,1]){
+          const y=sign*(stroke.finish?13:10)
+          path([tip*.35,y,tip-6,y],stroke.finish?3:2,accent)
+          path([tip*.58,y+sign*4,tip*.85,y+sign*4],1.5,white)
+        }
+        const neck=tip-(ice?Math.min(32,tip*.42):10)
+        if(neck>grip){
+          path([grip,0,neck+2,0],8,ink)
+          path([grip,0,neck+2,0],5,ice?'#47affd':'#7193b3')
+          path([grip,-1,neck+2,-1],2,white)
+          if(neck-grip>28)box((grip+neck)/2,-4,4,8,accent)
+        }
+        if(ice){
+          // A pointed ice crystal extends from the air conditioner remote.
+          c.beginPath()
+          c.moveTo(neck-4,-2);c.lineTo(neck+2,-10);c.lineTo(tip+3,0)
+          c.lineTo(neck+2,10);c.lineTo(neck-4,2);c.closePath()
+          c.fillStyle='#68e2ff';c.fill()
+          c.lineWidth=2;c.strokeStyle=ink;c.stroke()
+          path([neck,0,neck+3,-5,tip-2,0,neck,0],2,white)
+          path([neck+3,6,tip-5,1],2,'#2391ff')
+          box(grip-10,-6,21,12,white)
+          box(grip+2,-4,6,8,color,null)
+          box(grip-6,-2,4,4,ink,null)
+        }else{
+          // The same phone as the desk icon, mounted on a telescoping selfie stick.
+          box(grip-10,-5,19,10,'#47466e')
+          box(grip+5,-5,4,10,accent,null)
+          box(tip-14,-13,15,26,'#45365f')
+          box(tip-12,-10,11,17,color,null)
+          box(tip-10,-7,7,3,white,null)
+          box(tip-7,-2,5,3,'#69ffbb',null)
+          box(tip-8,9,4,2,white,null)
+          box(tip-5,-14,7,7,'#ff526e')
+          box(tip-2,-12,1,3,white,null)
+        }
+        if(after>=0 && after<.13){
+          const spread=after*65
+          for(const angle of [-1,-.48,.48,1])local(stroke.reach,0,angle,()=>{
+            path([4+spread,0,(stroke.finish?20:14)+spread,0],3,accent)
+            path([4+spread,0,10+spread,0],1.5,white)
+          })
         }
       })
-      local(dx*.22,dy*.22,.35-.65*lift,()=>{
-        box(-11,-18,22,36,ink)
-        box(-9,-15,18,25,color,null)
-        for(let i=0;i<3;i++)box(-6,-13+(i*7+age*40)%20,12,3,white,null)
-        box(-3,13,6,2,white,null)
-      })
       break
+    }
     case 'talk':
       bubble(dx*.16,dy*.16-10,'…')
       for(let i=0;i<3;i++){
@@ -168,9 +210,9 @@ function draw(c,[kind,color],from,to,age) {
     case 'shoe':
       for(let i=0;i<3;i++){
         const a=i*tau/3+age*10
-        const r=12+32*u
-        arc(px,py,r,a-.95,a,color,4)
-        local(px+r*Math.cos(a),py+r*Math.sin(a),a+1.57,()=>{
+        const r=12+19*u
+        arc(px*.66,py*.66,r,a-.95,a,color,4)
+        local(px*.66+r*Math.cos(a),py*.66+r*Math.sin(a),a+1.57,()=>{
           box(-10,-7,11,12,color)
           box(-10,0,22,8,white)
           path([-8,5,10,5],2,ink)
@@ -222,23 +264,6 @@ function draw(c,[kind,color],from,to,age) {
         word('已阅',0,1,'#bd2947')
       })
       break
-    case 'ice':
-      local(0,0,angle,()=>{
-        for(let j=-1;j<=1;j++){
-          const pts=[]
-          for(let k=0;k<=8;k++)pts.push(reach*u*k/8,j*(4+k)+Math.sin(k+t*7)*3)
-          path(pts,4,color)
-          path(pts,1.5,white)
-        }
-      })
-      local(px,py,t*2,()=>{
-        for(let i=0;i<6;i++){
-          c.rotate(tau/6)
-          path([0,0,19,0],4,color)
-          path([16,-5,10,0,16,5],2,white)
-        }
-      })
-      break
     case 'check':
       local(px,py-18*lift,.2*lift,()=>{
         box(-14,-17,28,34,white)
@@ -261,7 +286,7 @@ function draw(c,[kind,color],from,to,age) {
       break
     case 'baton': {
       const phase=age/.56
-      const radius=32+76*Math.sin(phase*Math.PI)
+      const radius=32+(shot.radius-32)*Math.sin(phase*Math.PI)
       local(0,0,angle+(phase-.45)*tau*1.45,()=>{
         arc(0,0,radius,-2,0,color,6)
         arc(0,0,radius-7,-1.25,0,white,2)

@@ -1,3 +1,4 @@
+import {extension} from "./targeting.js"
 // All coordinates are on a 32px sprite grid. Limbs and props have their own
 // pivots, so the attack can animate without moving the touch target.
 const wardrobe = {
@@ -71,9 +72,19 @@ export function sprite(name) {
 export function animateCard(node, motion, time, reduced) {
   const actor=node.querySelector('.worker,.item-icon')
   if(!actor)return
-  const attacking=!reduced && motion && time-motion.t<.4
+  const attacking=!reduced && motion && time-motion.t<(motion.stroke?.life??.4)
   if(!attacking){
     if(actor.hasAttribute('style'))actor.removeAttribute('style')
+    return
+  }
+  if(motion.stroke){
+    const jab=extension(motion.stroke,time-motion.t)
+    const side=Math.cos(motion.angle)<0?-1:1
+    const distance=jab*10-2
+    actor.style.setProperty('--side',side)
+    actor.style.setProperty('--reach',Math.cos(motion.angle)*distance+'px')
+    actor.style.setProperty('--raise',Math.sin(motion.angle)*distance+'px')
+    actor.style.setProperty('--swipe',(jab*22-9)*side+'deg')
     return
   }
   const t=Math.max(0,(time-motion.t)/.4)

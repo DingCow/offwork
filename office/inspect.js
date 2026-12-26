@@ -1,27 +1,26 @@
 import {sprite} from './crew.js'
 
 const quips = {
-  刷手机: '手指在上班，本人在放假。',
+  刷手机: '自拍杆一伸，隔壁也入镜。',
   蹲坑: '全公司唯一的单人办公室。',
   聊天: '消息免打扰，八卦秒回。',
   闲逛: '只要走得快，就像有事干。',
   刘丁牧: '键盘一拍，需求就扁了。',
   刘博闻: '工资刚到账，卡先飞了。',
   张文庆: '章一盖，锅就归别人了。',
-  黄智恒: '空调开到需求都冻住了。',
+  黄智恒: '空调一开，遥控器都结冰了。',
   黄可: '已读，已批，已拎包。',
   刘琳: '今天我请客，发票记得开。',
   赖宏: '警察！都别动，我自己转。'
 }
 const styles = {
-  close:'单体重击', line:'直线穿透', priority:'优先打主管',
-  sweep:'范围群攻', spin:'旋转群攻'
+  close:'近战 · 单体重击', line:'中距 · 直线连戳', priority:'远程 · 优先打主管',
+  sweep:'近战 · 范围打击', spin:'近战 · 旋转群攻'
 }
 
-export function detail({name}, {style,range}) {
-  const reach = range < 150 ? '近' : range < 200 ? '中' : '远'
+export function detail({name}, {style}) {
   return `<div class="card-copy">${quips[name]}
-    <small>${styles[style]} · ${reach}射程</small></div>`
+    <small>${styles[style]}</small></div>`
 }
 
 export function award(name) {

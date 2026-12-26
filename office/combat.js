@@ -46,8 +46,8 @@ function launch(ctx, name, level) {
   const pop = (from,to,len,gain,delay) => pulse(ctx,'sine',from,to,len,gain*level,delay)
   switch (name) {
     case '刷手机':
-      swipe(1350,5500,.13,.29)
-      pop(600,1770,.16,.16)
+      swipe(900,5100,.072,.34)
+      pop(470,1280,.048,.16)
       break
     case '蹲坑':
       swipe(2100,470,.15,.36)
@@ -74,8 +74,8 @@ function launch(ctx, name, level) {
       swipe(1850,720,.09,.26,.028)
       break
     case '黄智恒':
-      swipe(800,4800,.22,.36)
-      pop(2030,1760,.15,.075,.018)
+      swipe(1400,5700,.075,.33)
+      pop(2410,1750,.083,.09,.01)
       break
     case '黄可':
       swipe(1600,4050,.07,.24)
