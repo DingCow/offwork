@@ -1,5 +1,5 @@
-// The MP3 itself averages -27 dBFS. Keep the short cues audible above it.
-const volume = 0.84
+// Leave headroom for the short game cues above the drum and bass groove.
+const volume = 0.42
 let track, loading, current
 let offset = 0
 let wanted = false
@@ -48,7 +48,7 @@ export function pauseMusic() {
 }
 
 async function load(context) {
-  const url = new URL('./off-duty.mp3', import.meta.url)
+  const url = new URL('./off-duty.mp3?v=097', import.meta.url)
   for (const cache of ['default','reload']) {
     try {
       const response = await fetch(url, { cache })
