@@ -7,8 +7,7 @@ export function guide(game, holdingLetter) {
   board.classList.toggle('preparing', first && !holdingLetter)
   strip.hidden = game.advanced || strip.parentNode.classList.contains('relevant')
   if (strip.hidden) return
-  const copy = game.bossETA > 0 ? '主管还有 ' + game.bossETA + ' 秒到达！'
-    : holdingLetter ? ''
+  const copy = holdingLetter ? ''
     : first ? '拖动图标，放到亮起的 ＋ 上'
     : !game.found.size && game.draws >= 3 && game.draws <= 5 && hand.some(c=>c?.name.length===1)
       ? '拼出「'+game.openingName+'」，好友来帮忙'
@@ -82,9 +81,11 @@ export const statusStrip = `<div class="lives" role="meter" aria-label="剩余�
 export function updateStatus(game, rules) {
   const stage = document.querySelector('.milestone')
   const next = Math.ceil(game.wave/5)*5
-  const boss = {5:'主管',10:'经理',15:'老板'}[next]
-  const html = game.wave < next ? '距<b>'+boss+'</b> '+(next-game.wave)+' 波'
-    : '<b>'+boss+'</b>'+(!game.boss?'将至':game.jobs.some(job=>job.boss?.wave===next)?'来袭':'已离场')
+  const untilBoss = next-game.wave+(game.boss?5:0)
+  const html = game.enemies.current ? ''
+    : next===rules.waves && game.boss ? '最后一波'
+    : untilBoss ? '距<b>主管</b> '+untilBoss+' 波'
+    : '<b>主管</b>将至'
   if(stage.innerHTML!==html)stage.innerHTML=html
   const lives = document.querySelector('.lives')
   lives.querySelector('.cover').hidden = !game.build.shield
