@@ -246,3 +246,7 @@ svg.item-icon{width:100%;height:100%;pointer-events:none;overflow:visible;filter
   .award{padding:9px 0;gap:4px}
   .portrait{width:60px;margin-top:12px}
 }
+
+.tools .music-switch{width:auto;gap:6px;padding:0 11px;color:#ffeda3;font-size:14px}
+.music-switch:before{content:"♫";font-size:20px}
+.music-switch.playing{color:#a6ffe6}
