@@ -8,7 +8,7 @@ export function guide(game) {
   strip.hidden = game.advanced || strip.parentNode.classList.contains('relevant')
   if (strip.hidden) return
   const copy = game.bossETA > 0 ? '主管还有 ' + game.bossETA + ' 秒到达！'
-    : first ? '把下面的图标拖到亮起的 ＋ 上'
+    : first ? '拖动图标，放到亮起的 ＋ 上'
     : !game.found.size && game.draws >= 3 && game.draws <= 5 && hand.some(c=>c?.name.length===1)
       ? '拼出「'+game.openingName+'」，好友来帮忙'
     : game.wave===1 ? '文件到终点就会掉血！'
@@ -76,9 +76,15 @@ const heart = '<svg viewBox="0 0 16 15" aria-hidden="true"><path d="M2 1h4v2h4V1
 export const statusStrip = `<div class="lives" role="meter" aria-label="剩余生命" aria-valuemin="0" aria-valuemax="100">
     ${('<i>'+heart+heart+'</i>').repeat(5)}
     <span class="cover" hidden>免漏单一次</span>
-  </div>`
+  </div><div class="milestone"></div>`
 
 export function updateStatus(game, rules) {
+  const stage = document.querySelector('.milestone')
+  const next = Math.ceil(game.wave/5)*5
+  const boss = {5:'主管',10:'经理',15:'老板'}[next]
+  const html = game.wave < next ? '距<b>'+boss+'</b> '+(next-game.wave)+' 波'
+    : '<b>'+boss+'</b>'+(!game.boss?'将至':game.jobs.some(job=>job.boss?.wave===next)?'来袭':'已离场')
+  if(stage.innerHTML!==html)stage.innerHTML=html
   const lives = document.querySelector('.lives')
   lives.querySelector('.cover').hidden = !game.build.shield
   if (lives.dataset.late === String(game.late)) return
