@@ -21,7 +21,13 @@ export const waves = [
   [44, 615, 22],
   [48, 660, 23, 5800]
 ].map(([count,hp,budget,bossHP],i)=>({
-  count, hp, budget, speed:56+i*2, bossHP, boss:bossHP ? 1 : undefined
+  count, hp, budget, speed:56+i*2, bossHP, boss:bossHP ? 1 : undefined,
+  // In the final stretch files arrive in small runs. The gap after
+  // each run gives the same number of enemies and the same payout.
+  at(index) {
+    const rush=Math.max(0,i-9)*.025
+    return (index-(index%6)*rush)*19/count
+  }
 }))
 
 // Draw on an integer grid so the portrait and the walking sprite share a silhouette.

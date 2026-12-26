@@ -311,3 +311,22 @@ svg.item-icon{width:100%;height:100%;pointer-events:none;overflow:visible;filter
 }
 .board .slot.locked.available svg{color:#fff099;filter:drop-shadow(0 1px #804330)}
 .board .slot.locked.available:is(:hover,:focus-visible){border-color:#fff4b5;background:#c27b4c}
+
+/* The visible nameplate spans the gutter between its letters. Let the
+   transparent handles meet there, retaining one drag anchor per desk. */
+.board .slot.linked{
+  width:calc(100% * 50 / 360 + .2px);height:calc(100% * 50 / 416 + .2px);
+  translate:-6% -6%;border-radius:0;cursor:grab
+}
+.board .slot.linked:active{cursor:grabbing}
+/* Selection swaps the two rows in place. Never move the board under a finger. */
+.field .bar{height:10cqw}
+.field .slot.fresh{animation:none}
+.field button.slot:active{transform:none}
+.bench .slot.fresh .item-icon{animation:hop .24s ease-out}
+
+/* In combat the same message is visible below the map. */
+#app.battle:not([inert])~#notice{clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0}
+.hint:has(.action-note){display:flex;align-items:center;justify-content:center;gap:2cqw}
+.hint .action-note{overflow:hidden;text-overflow:ellipsis}
+.hint .action-note+.focus-hint{top:0;flex-shrink:0}

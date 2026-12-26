@@ -109,3 +109,35 @@ export function updateStatus(game, rules) {
   board.append(toast)
   setTimeout(()=>toast.remove(),850)
 }
+
+// A phone may suppress click immediately after a drag, or send it to a
+// management button that appeared under a held finger. Use one activation
+// per primary press. Leave menu, mouse and keyboard clicks native.
+export function bindBoardGestures() {
+  let touch, consumed=false
+  document.addEventListener('pointerdown',event=>{
+    if(!event.isPrimary)return
+    const button=event.target.closest('button')
+    consumed=!!button?.hasAttribute('data-slot')
+    touch=null
+    if(consumed || event.pointerType!=='touch' || !button?.closest('.field,#skill-tip'))return
+    touch={button,id:event.pointerId,x:event.clientX,y:event.clientY}
+    consumed=true
+  },true)
+  document.addEventListener('pointercancel',event=>{
+    if(event.pointerId===touch?.id)touch=null
+  })
+  document.addEventListener('pointerup',event=>{
+    if(event.pointerId!==touch?.id)return
+    const {button,x,y}=touch
+    touch=null
+    const over=document.elementFromPoint(event.clientX,event.clientY)
+    if(button.contains(over) && Math.hypot(event.clientX-x,event.clientY-y)<12)button.click()
+  })
+  document.addEventListener('click',event=>{
+    if(consumed && event.detail>0){
+      event.preventDefault()
+      event.stopPropagation()
+    }
+  },true)
+}

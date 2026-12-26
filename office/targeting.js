@@ -9,11 +9,11 @@ export const profiles = {
   聊天: attack('priority', 198, 17, 1.05),
   刘丁牧: attack('close', 102, 46, .76),
   张文庆: attack('sweep', 100, 23, .75),
-  黄可: attack('sweep', 94, 17, .65),
+  黄可: attack('sweep', 94, 19, .65),
   赖宏: attack('spin', 120, 24, .75),
   黄智恒: attack('line', 158, 24, .75),
   刘博闻: attack('priority', 222, 34, .85),
-  刘琳: attack('priority', 218, 31, .85)
+  刘琳: attack('priority', 218, 38, .8)
 }
 
 // Pick a straight, forward-facing strip. A small aim correction lets a thrust

@@ -24,11 +24,15 @@ const burst=Array.from({length:12},(_,i)=>
 // layer so that the attack pose and the position of the touch target never jump.
 export function popUpgrade(node,reduced,kind='up') {
   if(reduced || matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  // Animate the artwork, leaving the desk and its pointer target stationary.
+  node.querySelector('.worker,.item-icon')?.animate([
+    {scale:'1'},{scale:'1.16',offset:.28},{scale:'.97',offset:.72},{scale:'1'}
+  ],{duration:420,easing:'ease-out'})
   node.animate([
-    {scale:'1',filter:'brightness(1)'},
-    {scale:'1.16',filter:'brightness(1.55) saturate(1.3)',offset:.28},
-    {scale:'.97',filter:'brightness(1.1)',offset:.72},
-    {scale:'1',filter:'brightness(1)'}
+    {filter:'brightness(1)'},
+    {filter:'brightness(1.55) saturate(1.3)',offset:.28},
+    {filter:'brightness(1.1)',offset:.72},
+    {filter:'brightness(1)'}
   ],{duration:420,easing:'ease-out'})
   const field=node.closest('.field')
   const pos=node.getBoundingClientRect(), area=field.getBoundingClientRect()

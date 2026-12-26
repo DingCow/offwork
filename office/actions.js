@@ -37,7 +37,17 @@ export function paintAttacks(ctx, game, time, fallback) {
     if(age>=0 && age<motion.stroke.life)
       draw(ctx,moves[card.name],motion.origin,motion.origin,age,motion)
   }
+  const assisted=new Set()
   for (const shot of game.shots) {
+    if(shot.assist){
+      // Leave the big keyboard to its owner. A small key lands beside each
+      // target, even if a second friend copied the same skill this frame.
+      if(!assisted.has(shot.target) && assisted.size<3){
+        assisted.add(shot.target)
+        tapKey(ctx,shot.target,time-shot.t)
+      }
+      continue
+    }
     if (shot.burst || shot.name==='闲逛') continue
     const move = moves[shot.name]
     if (!move || shot.style === 'line' || shot.style === 'skill' || shot.effect === 'bounce' || shot.effect === 'paper') {
@@ -71,6 +81,21 @@ export function paintAttacks(ctx, game, time, fallback) {
   }
 }
 
+function tapKey(c,job,age) {
+  const t=Math.max(0,Math.min(1,age/.25))
+  const [x,y]=job.pt
+  c.save()
+  c.translate(x+(job.boss?19:10),y+(job.boss?16:12)-9*(1-t)**2)
+  c.rotate(-.25+.3*t)
+  c.fillStyle=ink
+  c.fillRect(-5,-5,10,11)
+  c.fillStyle='#f99434'
+  c.fillRect(-3,-3,6,7)
+  c.fillStyle='#fff9bb'
+  c.fillRect(-3,-3,6,5)
+  c.restore()
+}
+
 function draw(c,[kind,color],from,to,age,shot) {
   const max=shot.maxed
   const gilded=shot.gold
@@ -86,7 +111,7 @@ function draw(c,[kind,color],from,to,age,shot) {
   const impact=1-tail
   c.save()
   c.translate(x,y)
-  c.globalAlpha=Math.min(1,impact*1.7)
+  c.globalAlpha*=Math.min(1,impact*1.35)
   function path(points,width,paint) {
     c.beginPath()
     for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1])
@@ -243,13 +268,13 @@ function draw(c,[kind,color],from,to,age,shot) {
       if(t>.3)bubble(px,py-19*lift-6*tail,max?'!!':'收到')
       break
     case 'keyboard': {
-      const swing = Math.min(1,t*t*1.3)
+      const swing = Math.min(1,t*t*1.3)*(1-.76*tail)
       local(0,0,angle-(1-swing)*1.15,()=>{
         const tip=22+(reach-22)*swing
         path([10,0,tip-15,0],10,ink)
         path([10,0,tip-15,0],6,'#ffc790')
         if(t<1)arc(0,0,tip,-.7,-.23,gilded?'#67faff':color,4)
-        if(max){
+        if(max && tail<.32){
           arc(0,0,tip,-1.05,-.1,'#ff602e',6)
           arc(0,0,tip-4,-.88,0,'#ffd931',3)
           for(const side of [-1,1])path([tip-9,side*21,tip-32,side*26,tip-18,side*13,tip-44,side*10],3,'#ffb935')
@@ -261,7 +286,7 @@ function draw(c,[kind,color],from,to,age,shot) {
           box(-7,16,14,4,white,null)
         })
       })
-      if(tail>0)for(let k=0;k<4;k++)local(dx,dy,angle+k*1.7,()=>{
+      if(tail>0 && tail<.65)for(let k=0;k<3;k++)local(dx,dy,angle+k*1.7,()=>{
         box(12+tail*38,-5,8,8,white)
         word('ASDF'[k],16+tail*38,0,ink,7)
       })
@@ -270,7 +295,7 @@ function draw(c,[kind,color],from,to,age,shot) {
     case 'bank': {
       const f=t*t*(3-2*t)
       const x=dx*f,y=dy*f-20*lift
-      if(max)for(let j=1;j<=2;j++){
+      if(max && t<1)for(let j=1;j<=2;j++){
         const k=Math.max(0,f-.115*j)
         local(dx*k,dy*k-20*lift-j*3,t*tau*1.7-j*.48,()=>{
           c.globalAlpha*=.64/j

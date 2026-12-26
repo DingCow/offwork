@@ -9,6 +9,13 @@ const desks = [
 export const capacity = desks.length
 export const opening = [0,1,2,3,4,5,8,9,10,13]
 export const desk = i => point(desks[i])
+// Drag targets include half of each gutter. NaN means outside the desks;
+// -1 is already reserved for the recycle bin.
+export function deskAt(x,y) {
+  const col=Math.round((x-30)/pitch),row=Math.round((y-33)/pitch)
+  const seat=desks.findIndex(([a,b])=>a===col && b===row)
+  return seat<0 ? NaN : seat
+}
 export const vertical = cells => desks[cells[0]][0] === desks[cells[1]][0]
 export function offset(i,down,count) {
   if (!desks[i]) return -1

@@ -37,18 +37,18 @@ export function detail({name,lv}, {style}, short=false) {
     <small>${styles[style]}</small></div>`
 }
 
-export function award(name) {
+export function award(name,{level=1,gold=false,short=false}={}) {
   const earned = Object.hasOwn(quips,name)
   return `<div class="award">
     <div class="award-title">最佳员工</div>
     <div class="portrait">
-      <svg class="crown" viewBox="0 0 24 14" aria-hidden="true" shape-rendering="crispEdges">
+      ${gold&&level===5?'':`<svg class="crown" viewBox="0 0 24 14" aria-hidden="true" shape-rendering="crispEdges">
         <path fill="#321c49" d="M0 2h4v2h2v2h2V4h2V0h4v4h2v2h2V4h2V2h4v6h-2v6H2V8H0z"/>
         <path fill="#ffbd39" d="M2 4h2v2h2v2h3V6h2V2h2v4h2v2h3V6h2V4h2v4h-2v4H4V8H2z"/>
         <path fill="#fff7ae" d="M4 9h16v2H4z"/><path fill="#ff526e" d="M11 7h2v3h-2z"/>
-      </svg>
-      ${earned?sprite(name):'<i class="office-cat"></i>'}
+      </svg>`}
+      ${earned?sprite(name,level,gold):'<i class="office-cat"></i>'}
     </div>
-    <strong>${earned?name:'全员摸鱼'}</strong>
+    <strong>${earned?(short?name.slice(1):name):'全员摸鱼'}</strong>
   </div>`
 }
