@@ -2,15 +2,17 @@
 export function guide(game, nextWave) {
   const board = document.querySelector('.board')
   const strip = document.querySelector('.coach')
-  const preparing = !game.started
-  board.classList.toggle('preparing', preparing)
+  const hand = game.slots.slice(20)
+  const first = !game.slots.slice(0,20).some(Boolean)
+  board.classList.toggle('preparing', first)
   strip.hidden = game.advanced || strip.parentNode.classList.contains('relevant')
   if (strip.hidden) return
-  const copy = preparing ? '需求从左上角来，上排先开工！'
-    : game.bossETA > 0 ? '部门主管还有 ' + game.bossETA + ' 秒到达！'
-    : game.draws < 2 ? '再喊一位，拖到同名卡上升级'
-    : !game.found.size && game.draws <= 5 && game.wave <= 2 ? '横向或竖向拼出「' + game.openingName + '」'
-    : nextWave ? '下一波 · ' + nextWave.title : ''
+  const copy = game.bossETA > 0 ? '主管还有 ' + game.bossETA + ' 秒到达！'
+    : first ? '把下面的小人拖到亮起的 ＋ 上'
+    : !game.found.size && game.draws >= 3 && game.draws <= 5 && hand.some(c=>c?.name.length===1)
+      ? '拼出「'+game.openingName+'」，好友来帮忙'
+    : game.wave===1 ? '别让文件跑到终点，加班会变多！'
+    : nextWave ? '下一波 · '+nextWave.title : ''
   if (strip.textContent !== copy) strip.textContent = copy
 }
 

@@ -1,3 +1,4 @@
+import { pitch, vertical } from "./route.js"
 // A short wind-up on the card and a separate contact pose on the job.
 // Keep the prop upright even when the job is below or behind the card.
 const moves = {
@@ -5,13 +6,13 @@ const moves = {
   刷手机: ['phone', '#45def8', '滑屏连刷'],
   聊天:   ['talk',  '#cea2ff', '消息轰炸'],
   闲逛:   ['shoe',  '#66e6b3', '绕圈快走'],
-  刘丁牧: ['call',  '#ffc059', '外包热线'],
-  刘博闻: ['lens',  '#c6a9ff', '放大排查'],
+  刘丁牧: ['keyboard','#ffc059','键盘重拍'],
+  刘博闻: ['bank', '#c6a9ff', '刷卡飞镖'],
   张文庆: ['stamp', '#ff7969', '全员盖章'],
   黄智恒: ['ice',   '#78e7ff', '冷气直吹'],
   黄可:   ['check', '#72f5bb', '批量通过'],
   刘琳:   ['coin',  '#ffda56', '人情到账'],
-  赖宏:   ['back',  '#ff91b1', '退回重填']
+  赖宏:   ['baton','#ff91b1', '旋转清场']
 }
 export const actionName = name => moves[name]?.[2]
 const ink = '#2a1c43'
@@ -43,7 +44,17 @@ export function paintAttacks(ctx, game, time, fallback) {
       continue
     }
     const id=shot.from.join(',')
-    if (poses.get(id)?.shot !== shot) poses.set(id,{shot,move})
+    if (poses.get(id)?.shot !== shot) {
+      // Keep range calculations at the footprint centre. The drawn hand is
+      // on the first tile; only the radial sweep orbits the full footprint.
+      const origin=shot.from.slice()
+      const hero=game.leaders.findIndex(unit=>unit.name===shot.name)
+      if(hero>=0 && move[0]!=='baton'){
+        const cells=game.formation.cells(hero)
+        if(cells.length>1)origin[vertical(cells)?1:0]-=(cells.length-1)*pitch/2
+      }
+      poses.set(id,{shot,move,origin})
+    }
   }
   for (const [id,pose] of poses) {
     const {shot,move}=pose
@@ -54,7 +65,7 @@ export function paintAttacks(ctx, game, time, fallback) {
     }
     // Freeze the impact location instead of dragging a completed hit with the enemy.
     if (age>=.25 && !pose.end) pose.end=shot.target.pt
-    draw(ctx,move,shot.from,pose.end??shot.target.pt,age)
+    draw(ctx,move,pose.origin,pose.end??shot.target.pt,age)
   }
 }
 
@@ -110,12 +121,13 @@ function draw(c,[kind,color],from,to,age) {
     path([a-10,b+10,a-10,b+15,a-3,b+10],3,ink)
     word(str,a,b,ink,13)
   }
-  // Pulses travel outwards from the attacking edge of the nameplate.
-  local(0,0,angle,()=>{
-    const r=19+9*t+tail*7
-    arc(0,0,r,-.65,.65,ink,6)
-    arc(0,0,r,-.65,.65,color,3)
-  })
+  // The acting figure lifts first, then momentum follows through on impact.
+  if(tail>0 && tail<.63){
+    const burst=tail/.63
+    for(let j=0;j<5;j++)local(dx,dy,j*tau/5,()=>{
+      path([10+burst*16,0,19+burst*7,0],3,white)
+    })
+  }
   const px=dx*u,py=dy*u
   switch(kind){
     case 'roll':
@@ -165,30 +177,39 @@ function draw(c,[kind,color],from,to,age) {
         })
       }
       break
-    case 'call':
-      local(dx*.18,dy*.18,-.55+lift*.6,()=>{
-        path([-14,3,-10,-6,10,-6,14,3],9,ink)
-        path([-14,3,-10,-6,10,-6,14,3],5,color)
-        for(const a of [-14,14])box(a-5,0,10,8,color)
+    case 'keyboard': {
+      const swing = Math.min(1,t*t*1.3)
+      local(0,0,angle-(1-swing)*1.15,()=>{
+        const tip=22+(reach-22)*swing
+        path([10,0,tip-15,0],10,ink)
+        path([10,0,tip-15,0],6,'#ffc790')
+        if(t<1)arc(0,0,tip,-.7,-.23,color,4)
+        local(tip-8,0,0,()=>{
+          box(-11,-23,21,46,'#65517a')
+          for(let i=0;i<18;i++)
+            box(-8+i%3*5.8,-20+Math.floor(i/3)*6,4,4,i===2?'#ff5042':white,null)
+          box(-7,16,14,4,white,null)
+        })
       })
-      local(0,0,angle,()=>{
-        for(let i=0;i<3;i++){
-          const r=22+Math.max(0,reach-22)*u*(1-i*.22)
-          arc(0,0,r,-14/r,14/r,color,4)
-        }
-      })
-      if(t>.6)bubble(dx,dy-9,'外包')
-      break
-    case 'lens':
-      local(px,py-15*lift,-lift,()=>{
-        path([10,10,24,24],10,ink)
-        path([10,10,24,24],5,color)
-        arc(0,0,17,0,tau,ink,6,'#96e5ff55')
-        arc(0,0,17,0,tau,color,3)
-        arc(0,0,11,3.5,4.65,white,3)
-        path([-13,8-16*t,13,8-16*t],2,white)
+      if(tail>0)for(let k=0;k<4;k++)local(dx,dy,angle+k*1.7,()=>{
+        box(12+tail*38,-5,8,8,white)
+        word('ASDF'[k],16+tail*38,0,ink,7)
       })
       break
+    }
+    case 'bank': {
+      const f=t*t*(3-2*t)
+      const x=dx*f,y=dy*f-20*lift
+      if(t<1)path([dx*f*.45,dy*f*.45-13*lift,x,y],4,'#dcbeff')
+      local(x,y,t*tau*1.7+tail*.7,()=>{
+        box(-17,-10,34,20,'#5338a9')
+        box(-15,-8,30,3,'#a798ff',null)
+        box(-13,-2,8,6,'#ffdf7c',null)
+        for(let j=0;j<4;j++)box(j*6-13,6,4,1,white,null)
+        box(5,-2,8,4,'#55f5ff',null)
+      })
+      break
+    }
     case 'stamp':
       local(px,py-33*lift-13*tail,-.45*lift,()=>{
         box(-6,-21,12,15,color)
@@ -238,15 +259,20 @@ function draw(c,[kind,color],from,to,age) {
         })
       }
       break
-    case 'back':
-      local(0,0,angle,()=>{
-        const d=reach*u
-        const p=[d,8,d+6,-6,d-16,-6,d-10,-13,d-16,-6,d-9,1]
-        path(p,9,ink)
-        path(p,5,color)
+    case 'baton': {
+      const phase=age/.56
+      const radius=32+76*Math.sin(phase*Math.PI)
+      local(0,0,angle+(phase-.45)*tau*1.45,()=>{
+        arc(0,0,radius,-2,0,color,6)
+        arc(0,0,radius-7,-1.25,0,white,2)
+        arc(0,0,radius-15,-2.3,-1.1,'#f3b8ff',3)
+        path([14,0,radius,0],10,ink)
+        path([22,-1,radius,-1],4,'#687193')
+        box(24,-6,5,12,'#ffc455')
+        path([radius-8,-2,radius-2,-2],2,white)
       })
-      bubble(dx*.28,dy*.28-10,'驳回')
       break
+    }
   }
   c.restore()
 }

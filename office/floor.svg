@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 416" shape-rendering="crispEdges">
+<defs>
+<pattern width="88" height="36" patternUnits="userSpaceOnUse" id="oak">
+ <rect width="88" height="36" fill="#f2bf87"/>
+ <path fill="#ecb57e" d="M0 18h88v18H0z"/>
+ <path fill="#df9f71" d="M0 17h88v1H0zm0 18h88v1H0zm36-35h1v17h-1zm46 18h1v17h-1z"/>
+ <path fill="#ffdb9e" d="M0 0h88v1H0zm0 18h88v1H0zM4 6h20v1H4zm42 6h11v1H46zm-9 17h28v1H37z"/>
+</pattern>
+<g id="plant" stroke="#423250" stroke-width="2">
+ <path d="M6 22h22l-3 14H9z" fill="#db7156"/><path d="M4 20h26v6H4z" fill="#ffddab"/>
+ <path d="M14 21L5 17 2 7l8 1 5 7V5l6-4 3 6-4 9 8-6 5 1-4 8-9 3z" fill="#4ba879"/>
+ <path stroke="#99e883" d="M18 14l2-8m-8 11-5-6m16 8 6-5"/>
+</g>
+<g id="cooler" stroke="#423250" stroke-width="2">
+ <path d="M10 16V4h4V1h12v3h4v12z" fill="#6ecfee"/><path stroke="#caffff" d="M15 6v7m7-8h3"/>
+ <path d="M6 16h28v23H6z" fill="#fff4d2"/><path d="M11 21h18v13H11z" fill="#776da1"/>
+ <path stroke="#ff7b7e" d="M15 21v5"/><path stroke="#6ce0ff" d="M24 21v5"/>
+</g>
+</defs>
+<rect width="360" height="416" rx="10" fill="url(#oak)"/>
+<g fill="#e79c6b" stroke="#ca8665" stroke-width="2">
+ <rect x="5" y="58" width="200" height="50" rx="7"/>
+ <rect x="255" y="58" width="100" height="100" rx="7"/>
+ <rect x="154" y="258" width="151" height="100" rx="7"/>
+</g>
+<use href="#plant" x="265" y="10"/><use href="#cooler" x="309" y="8"/>
+<use href="#plant" x="264" y="164"/>
+<g transform="translate(304,165)" stroke="#423250" stroke-width="2">
+ <rect x="2" width="42" height="35" rx="3" fill="#a26a60"/>
+ <path fill="#ffcd8a" d="M5 3h36v14H5zm0 15h36v14H5z"/>
+ <path d="M18 10h10m-10 14h10"/>
+</g>
+<use href="#plant" x="211" y="161"/>
+</svg>

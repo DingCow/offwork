@@ -1,11 +1,31 @@
-// One combat distance unit per pixel. The longer corridor gives defenders more time.
-export const aisle = [7, 11]
-export const capacity = 20 - aisle.length
-const points = [
-  [20,29],[278,29],[337,88],[337,152],[264,152],
-  [264,208],[337,208],[337,326],[276,387],
-  [86,387],[24,325],[24,150],[44,130],[44,90]
+// Seven by eight floor plan. Walkways and desks share the same grid.
+export const pitch = 50
+const point = ([x,y]) => [30+x*pitch,33+y*pitch]
+const desks = [
+  [0,1],[1,1],[2,1],[3,1], [5,1],[6,1],[5,2],[6,2],
+  [1,3],[2,3],[3,3],[4,3], [1,4],[1,5],
+  [3,5],[4,5],[5,5], [3,6],[4,6],[5,6]
 ]
+export const capacity = desks.length
+export const opening = [0,1,2,3,4,5,8,9,10,13]
+export const desk = i => point(desks[i])
+export const vertical = cells => desks[cells[0]][0] === desks[cells[1]][0]
+export function offset(i,down,count) {
+  if (!desks[i]) return -1
+  const [x,y]=desks[i]
+  return desks.findIndex(([a,b])=>a===x+(down?0:count) && b===y+(down?count:0))
+}
+export function group(i,down,size) {
+  const cells=Array.from({length:size},(_,k)=>offset(i,down,k))
+  return cells.includes(-1)?[]:cells
+}
+export function placements(names) {
+  return names.flatMap((name,h)=>desks.flatMap((_,i)=>[false,true].flatMap(down=>{
+    const cells=group(i,down,name.length)
+    return cells.length?[{h,cells}]:[]
+  })))
+}
+const points = [[0,0],[4,0],[4,2],[0,2],[0,6],[2,6],[2,4],[6,4],[6,7],[0,7]].map(point)
 const distances = [0]
 for (let i = 1; i < points.length; i++) {
   const [x,y] = points[i]
@@ -29,4 +49,32 @@ export function trace(graphics) {
   graphics.moveTo(...points[0])
   for (const point of points.slice(1)) graphics.lineTo(...point)
   return graphics
+}
+
+// Chevrons follow each straight section, including both interior switchbacks.
+export function arrows(g) {
+  for(let i=1;i<points.length;i++){
+    const [x,y]=points[i-1]
+    const distance=distances[i]-distances[i-1]
+    const dx=(points[i][0]-x)/distance, dy=(points[i][1]-y)/distance
+    for(let j=25;j<distance;j+=50){
+      const a=x+j*dx, b=y+j*dy
+      g.moveTo(a-3*dx-5*dy,b-3*dy+5*dx).lineTo(a+3*dx,b+3*dy)
+        .lineTo(a-3*dx+5*dy,b-3*dy-5*dx)
+    }
+  }
+  g.stroke({width:3,color:0xdad4ff,alpha:.58,join:"round",cap:"round"})
+}
+
+// A walking rhythm for files. Frozen jobs stop in place.
+export function walk(g, job, x, y, still) {
+  if(job.boss)return
+  const step=still?0:Math.sin(job.d*.21)
+  for(const sign of [-1,1]){
+    const foot=x+sign*7
+    const rise=sign*step*2
+    g.rect(foot-2,y+11,4,5+rise).fill(0x2a1c43)
+    g.rect(foot-3,y+15+rise,7,3).fill(0x2a1c43)
+    g.rect(x+sign*15-1,y+2-rise,4,5).fill(0x2a1c43)
+  }
 }

@@ -1,0 +1,79 @@
+// All coordinates are on a 32px sprite grid. Limbs and props have their own
+// pivots, so the attack can animate without moving the touch target.
+const wardrobe = {
+  蹲坑:['coral','#69334c','#ef6e62','tuft','paper'],
+  刷手机:['sky','#282245','#438be6','phones','phone'],
+  聊天:['lilac','#874373','#b578ea','bun','chat'],
+  闲逛:['mint','#a4532c','#269c88','cap','mug'],
+  刘丁牧:['keys','#292239','#f49442','tuft','keyboard'],
+  刘博闻:['credit','#432840','#7053ce','specs','bank'],
+  张文庆:['redstamp','#723248','#df504b','specs','stamp'],
+  黄智恒:['frost','#394b87','#309fdf','swept','ice'],
+  黄可:['ok','#4f3454','#28ae84','bun','check'],
+  刘琳:['cash','#904534','#ffad33','pony','cash'],
+  赖宏:['spin','#30233f','#494989','cap','baton']
+}
+const ink='#261d3d', milk='#fff4df', skin='#ffcd98'
+const rect=(x,y,w,h,fill=ink)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`
+const path=(d,fill,stroke=ink)=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="1.4"/>`
+const props = {
+  paper:rect(17,20,13,9)+rect(18,21,11,7,milk)+rect(21,21,4,4,'#a06b5e')+rect(19,26,7,1,'#dac0b2'),
+  phone:rect(19,16,10,13)+rect(20,17,8,9,'#65ecff')+rect(21,18,5,2,milk)+rect(23,27,2,1,milk),
+  chat: path('M18 14h13v9h-6l-4 3v-3h-3z',milk)+[20,23,26].map(x=>rect(x,18,2,2,'#863896')).join(''),
+  mug:rect(25,21,6,5)+rect(26,22,4,3,milk)+rect(18,19,10,10)+rect(19,20,8,7,milk)+rect(20,20,6,2,'#a64b35')+rect(21,23,4,2,'#ef765d'),
+  keyboard:rect(4,21,25,8)+rect(5,22,23,6,'#635886')+Array.from({length:12},(_,i)=>rect(6+i%6*3.6,23+Math.floor(i/6)*2.4,2,1.6,milk)).join(''),
+  bank:rect(17,19,14,9)+rect(18,20,12,7,'#6f70dc')+rect(18,21,12,2,ink)+rect(19,24,4,2,'#ffce4c'),
+  stamp:rect(22,17,6,6)+rect(18,22,13,6)+rect(19,23,11,3,'#ff4f4f'),
+  ice:rect(21,16,7,13)+rect(22,17,5,11,milk)+rect(23,18,3,4,'#45d5ff')+rect(24,24,2,2),
+  check:rect(18,16,12,13)+rect(19,17,10,11,milk)+path('M20 22l3 3 5-6','none','#28b989'),
+  cash:rect(18,18,12,11)+rect(19,19,10,9,'#fe494a')+rect(22,21,4,4,'#ffda42'),
+  baton:path('M19 25L28 9l3 2-9 16z','#536080')+rect(20,22,5,2,'#ffdf64')
+}
+export function sprite(name) {
+  const [pose,hair,shirt,style,prop] = wardrobe[name]
+  const glasses=style==='specs'
+  const cap=style==='cap'
+  const tie=prop==='mug'||prop==='keyboard'||glasses
+  const extra=style==='bun'?path('M7 8V3h3V1h6v2h2v5z',hair):
+    style==='pony'?path('M8 6H3v4H1v11h5v-3h4z',hair):
+    style==='tuft'?path('M10 6V1l5 3 4-3v6z',hair):''
+  return `<svg class="worker ${pose}" aria-hidden="true" viewBox="0 0 32 33" shape-rendering="crispEdges">
+    <ellipse cx="16" cy="30.5" rx="13" ry="2" fill="#532a5055"/>
+    <g class="feet">${rect(9,27,6,5)+rect(18,27,6,5)}</g>
+    <g class="torso">
+    ${path('M7 28v-7h3v-3h12v3h3v7z',shirt)+rect(10,21,3,5,'#ffffff66')}
+    ${tie?path('M12 20h8l-3 3 1 4h-4l1-4z',milk):rect(13,22,5,2,milk)}
+    <g class="face">
+    ${extra}
+    ${path('M6 16V8h2V5h4V4h9v2h3v2h2v10h-3v2H10v-2H7v-2z',skin)}
+    ${path('M6 15H4V8h2V5h4V3h12v2h3v2h2v6h-3v-3h-4V8l-6 4v-2l-5 3v3H6z',hair)}
+    ${rect(9,16,3,2,'#ff8b7d')+rect(22,16,3,2,'#ff8b7d')}
+    <g class="eyes">${rect(12,13,2,3)+rect(20,13,2,3)+rect(16,17,3,1)}</g>
+    ${glasses?path('M10 12h6v5h-6zm8 0h6v5h-6zm-2 2h2','none'):''}
+    ${cap?path('M5 10V6h3V4h3V2h10v2h3v4h6v3H14V9z',shirt)+rect(15,5,4,2,milk):''}
+    ${style==='phones'?path('M5 14V7h3V4h4V2h9v2h4v3h2v7','none','#5cd7ff')+rect(3,10,6,8)+rect(4,11,4,5,shirt)+rect(25,10,4,7,shirt):''}
+    </g>
+    <g class="hand">${props[prop]+rect(17,24,5,5)+rect(18,25,3,3,skin)}</g>
+    ${pose==='coral'?path('M3 24h14v3h-2v4H7v-3H3z',milk)+rect(3,19,4,5,milk):''}
+    </g>
+  </svg>`
+}
+
+export function animateCard(node, motion, time, reduced) {
+  const actor=node.querySelector('.worker')
+  if(!actor)return
+  const attacking=!reduced && motion && time-motion.t<.4
+  if(!attacking){
+    if(actor.hasAttribute('style'))actor.removeAttribute('style')
+    return
+  }
+  const t=Math.max(0,(time-motion.t)/.4)
+  const swing=Math.sin(Math.PI*t)
+  const thrust=Math.sin((t-.28)*Math.PI)*swing
+  const side=Math.cos(motion.angle)<0?-1:1
+  actor.style.setProperty('--side',side)
+  actor.style.setProperty('--reach',thrust*7+'px')
+  actor.style.setProperty('--raise',-swing*4+'px')
+  actor.style.setProperty('--swipe',(thrust*84-swing*25)+'deg')
+  actor.style.setProperty('--turn',360*t+'deg')
+}

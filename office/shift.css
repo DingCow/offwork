@@ -48,12 +48,7 @@
 .board.preparing .slot.blank:is([data-slot="0"],[data-slot="1"]){
   border-color:#116459;outline:.65cqw solid #89ffcc;animation:invite 1s alternate infinite;
 }
-@keyframes invite{to{filter:brightness(1.08);transform:translateY(-.65cqw)}}
-.board.preparing:after{
-  content:"入口  ❯  ❯  ❯";position:absolute;z-index:3;top:3.5%;left:2%;
-  padding:.7cqw 2cqw;background:#126557;color:#cbffe9;border:2px solid #1d313f;
-  border-radius:1.2cqw;font:bold 3.4cqw monospace;pointer-events:none;
-}
+@keyframes invite{to{filter:brightness(1.08);box-shadow:0 0 10px #49ffe3}}
 .bar>div:first-child{font-weight:bold;color:#ffe2a0;white-space:nowrap}
 #cash{color:#ffda66;font:bold 4.8cqw monospace}
 .bench .slot.blank{background:#231c3a;color:#79689b;border:2px dashed #746097}
@@ -96,3 +91,52 @@
   #skill-tip:not(.from-roster){top:env(safe-area-inset-top,0px)}
   #skill-tip .skill-title{min-height:2.3em;padding-block:.1em}
 }
+
+/* Floor and people */
+.board{background:#efb677 url(floor.svg) center/100% 100% no-repeat;box-shadow:0 3px #18122d}
+.board .slot,.board .landing{width:12.222%;height:10.577%;border-radius:1.6cqw}
+.board .slot.blank{background:#ffefc9;border-color:#b47150;color:#935443}
+.board .slot.locked{background:#d29469;border-color:#bc795a;box-shadow:inset 0 -2px #a76b58}
+.board .slot.locked svg{color:#925753;background:transparent;width:6cqw;height:6cqw}
+.board .slot.basic,.bench .slot.basic{padding:0;overflow:visible;background-image:linear-gradient(#fff7,transparent 58%,#56338820)}
+svg.worker{width:100%;height:100%;overflow:visible;pointer-events:none;flex:none}
+.slot.basic em{font:900 2.4cqw monospace;bottom:-1px;right:-1px;border-radius:.8cqw;background:#382847;color:white;padding:0 .5cqw}
+.bench .slot.basic em{font-size:2.9cqw}
+.board .nameplate{overflow:visible;gap:0;justify-content:center;align-items:center}
+.board .nameplate .worker{width:11.3cqw;height:11.3cqw}
+.board .nameplate b{font-size:4.4cqw;font-weight:900;flex:1;white-space:nowrap;padding:1cqw 0 0;line-height:1}
+.board .nameplate.vertical b{writing-mode:vertical-rl;padding:0 0 0 .4cqw}
+.board .nameplate:after{display:none}
+.board .nameplate i{bottom:0;height:2px;border-radius:2px}
+.ghost:has(.worker){width:15vmin;height:15vmin;max-width:75px;max-height:75px;padding:0;background:#ffefc9}
+.directory-name{display:flex;gap:5px;align-items:center;justify-content:center;padding:5px}
+.directory-name .worker{width:35px;height:35px}
+.worker .torso{transform-origin:16px 27px;animation:breathe 1.35s steps(2) infinite alternate}
+.worker .eyes{transform-origin:16px 14px;animation:blink 4s steps(1) infinite}
+.worker .hand{transform-origin:17px 25px;animation:wave-hand 1.4s steps(3) infinite alternate}
+.worker.sky .hand{animation-duration:.55s}
+.worker.lilac .hand{animation-duration:.8s}
+.worker.mint .feet{animation:step .38s steps(2) infinite alternate;transform-origin:center}
+.worker[style] .torso{animation:none;transform:translate(var(--reach),var(--raise)) scaleX(var(--side))}
+.worker[style] .hand{animation:none;transform:rotate(var(--swipe))}
+.worker[style].spin .torso,.worker[style].mint .torso{transform:rotate(var(--turn));transform-origin:16px 16px}
+.worker[style].sky .hand,.worker[style].lilac .hand{transform:translate(2px,var(--raise))}
+#app[inert] .worker *{animation-play-state:paused}
+@keyframes breathe{to{transform:translateY(-1px) rotate(3deg)}}
+@keyframes step{to{transform:rotate(-13deg)}}
+@keyframes blink{96%{transform:scaleY(.25)}99%{transform:scaleY(1)}}
+@keyframes wave-hand{to{transform:rotate(-10deg)}}
+.hud{text-align:left;gap:.9cqw;padding:1cqw 2cqw}
+.hud b{font:900 4.6cqw/1.1 sans-serif;letter-spacing:0}
+.hud>div:first-child{min-width:29cqw}
+.hud .leave{text-align:left;min-width:30cqw}
+#homeTime{font-size:4.35cqw}
+#wave,#late{font-size:3.25cqw;color:#eee6fc}
+.battle .hint{font-size:3.55cqw}
+.controls .mainbtn:disabled{opacity:.78;filter:saturate(.38)}
+.board .slot.blank.match{outline-color:#16866d}
+.nameplate em{z-index:1}
+.slot.basic .worker{transform-origin:center}
+.board .slot.basic.fresh .worker{animation:hop .32s ease-out}
+@keyframes hop{0%{transform:scale(.8)}55%{transform:translateY(-12%) scale(1.16)}}
+@media(prefers-reduced-motion:reduce){.nameplate .worker{transition:none}}
