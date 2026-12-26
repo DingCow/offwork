@@ -79,3 +79,15 @@ export function resumeMusic(context, restart = false) {
     })
   updateMusicButton()
 }
+
+// Make room for a strike without restarting the loop or stacking reductions.
+export function softenMusic() {
+  if (!current) return
+  const { source, gain } = current
+  const now = source.context.currentTime
+  const level = gain.gain.value
+  gain.gain.cancelScheduledValues(now)
+  gain.gain.setValueAtTime(level, now)
+  gain.gain.linearRampToValueAtTime(volume * .67, now + .015)
+  gain.gain.setTargetAtTime(volume, now + .075, .105)
+}
