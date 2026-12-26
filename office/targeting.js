@@ -66,7 +66,7 @@ export function thrust(game, card, origin, primary, candidates, stats, limit, ma
     if (i>=3) shot.effect='pierce'
   })
   card.jab=(index+1)%3
-  card.motion={t:now,angle:aim.angle,stroke,origin,cast:card.motion?.t===now && card.motion.cast}
+  card.motion={t:now,angle:aim.angle,stroke,origin,gold:stats.gold,maxed:stats.maxed,cast:card.motion?.t===now && card.motion.cast}
   card.wait=now+gap
 }
 

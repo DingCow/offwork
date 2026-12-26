@@ -6,7 +6,7 @@ export function spinAngle(age) {
 }
 
 // Tapered crescents sweeping out from the shoe. No enemy coordinates here.
-export function drawWhirl(ctx, center, reach, age) {
+export function drawWhirl(ctx, center, reach, age, max=false) {
   const t=age/spinDuration
   if(t<0 || t>=1)return
   const radius=23+(reach-23)*Math.sin(Math.PI*t)**.7
@@ -29,7 +29,12 @@ export function drawWhirl(ctx, center, reach, age) {
   for (const side of [1,.8]) {
     ctx.save()
     ctx.scale(side,side)
-    slash(radius,12,2.25,'#147875')
+    if(max){
+      slash(radius+2,14,2.5,'#ff672d')
+      slash(radius-12,10,1.7,'#ffe67a')
+      ctx.fillStyle='#fff76e'
+      ctx.fillRect(radius-3,-4,6,9)
+    }else slash(radius,12,2.25,'#147875')
     slash(radius-1,9,2.18,'#59f2ba')
     slash(radius-2,4,1.88,'#fffbea')
     slash(radius-14,4,1.42,'#99ffdc')

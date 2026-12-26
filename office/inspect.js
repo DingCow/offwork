@@ -18,8 +18,22 @@ const styles = {
   sweep:'近战 · 范围打击', spin:'近战 · 旋转群攻'
 }
 
-export function detail({name}, {style}) {
-  return `<div class="card-copy">${quips[name]}
+const skills = {
+  刘丁牧:'喊来临时工，一起清文件',
+  刘博闻:'有队友就模仿，独自打全场',
+  张文庆:'一章盖下，全场受伤',
+  黄智恒:'冻住全场，文件原地罚站',
+  黄可:'附近同事出手加快',
+  刘琳:'清文件有机会多赚人情',
+  赖宏:'把前排往回推，再减速'
+}
+
+export function detail({name,lv}, {style}, short=false) {
+  const skill=short?{
+    刘丁牧:'召来临时工',刘博闻:'模仿队友绝招',张文庆:'盖章打全场',黄智恒:'冻住全场'
+  }[name]:lv===3&&name==='黄可'?'附近同事打得更快、更痛':skills[name]
+  const line=skill?`<div class="signature">${short?'升金后':''}${skill}</div>`:''
+  return `<div class="card-copy">${quips[name]}${line}
     <small>${styles[style]}</small></div>`
 }
 

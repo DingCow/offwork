@@ -31,7 +31,7 @@ export function paintAttacks(ctx, game, time, fallback) {
   for(const [seat,h] of game.team.entries()){
     const card=game.leaders[h]??game.slots[seat]
     const motion=card?.motion
-    if(motion?.spin)drawWhirl(ctx,game.origin(seat),motion.spin,time-motion.t)
+    if(motion?.spin)drawWhirl(ctx,game.origin(seat),motion.spin,time-motion.t,motion.maxed)
     if(!motion?.stroke)continue
     const age=time-motion.t
     if(age>=0 && age<motion.stroke.life)
@@ -72,6 +72,9 @@ export function paintAttacks(ctx, game, time, fallback) {
 }
 
 function draw(c,[kind,color],from,to,age,shot) {
+  const max=shot.maxed
+  const gilded=shot.gold
+  const gold='#ffcd32'
   const [x,y]=from
   const dx=to[0]-x, dy=to[1]-y
   const angle=Math.atan2(dy,dx)
@@ -123,11 +126,19 @@ function draw(c,[kind,color],from,to,age,shot) {
     path([a-10,b+10,a-10,b+15,a-3,b+10],3,ink)
     word(str,a,b,ink,13)
   }
+  function spark(a,b,r,tint=gold) {
+    local(a,b,age*5,()=>{
+      path([-r,0,r,0],3,tint)
+      path([0,-r,0,r],3,tint)
+      path([0,-r*.65,0,r*.65],1.6,white)
+    })
+  }
   // The acting figure lifts first, then momentum follows through on impact.
   if(!shot.stroke && tail>0 && tail<.63){
     const burst=tail/.63
     for(let j=0;j<5;j++)local(dx,dy,j*tau/5,()=>{
-      path([10+burst*16,0,19+burst*7,0],3,white)
+      if(max)spark(15+burst*17,0,5-burst*3)
+      else path([10+burst*16,0,19+burst*7,0],3,white)
     })
   }
   const px=dx*u,py=dy*u
@@ -135,10 +146,14 @@ function draw(c,[kind,color],from,to,age,shot) {
     case 'roll':
       local(0,0,angle,()=>{
         const d=reach*u
-        box(Math.max(0,d-68),-6,Math.min(68,d),12,white)
+        box(Math.max(0,d-68),-6,Math.min(68,d),12,max?'#fff39c':white)
+        if(max)for(const side of [-1,1]){
+          path([Math.max(0,d-44),side*9,d-9,side*9],3,gold)
+          spark(d-22,side*10,4)
+        }
         for(let k=d-17;k>Math.max(0,d-68);k-=14)path([k,-5,k,5],1,'#b897ae')
         local(d,0,t*tau,()=>{
-          arc(0,0,14,0,tau,ink,2.5,white)
+          arc(0,0,14,0,tau,ink,2.5,max?gold:white)
           arc(0,0,6,0,tau,ink,2,color)
           path([7,-9,10,-4],3,'#d1b9ce')
         })
@@ -151,7 +166,7 @@ function draw(c,[kind,color],from,to,age,shot) {
       const ice=kind==='ice'
       const tip=26+(stroke.reach-26)*progress
       const grip=4+progress*10
-      const accent=stroke.finish?'#ffda59':color
+      const accent=max||stroke.finish?'#ffda59':color
       const after=age-stroke.duration
       local(0,0,stroke.angle,()=>{
         // Speed lines stay parallel to the actual hit strip.
@@ -159,6 +174,16 @@ function draw(c,[kind,color],from,to,age,shot) {
           const y=sign*(stroke.finish?13:10)
           path([tip*.35,y,tip-6,y],stroke.finish?3:2,accent)
           path([tip*.58,y+sign*4,tip*.85,y+sign*4],1.5,white)
+        }
+        if(max&&progress>.28)for(const sign of [-1,1]){
+          const h=sign*12
+          if(ice){
+            path([tip*.3,h,tip-16,h*1.34,tip-4,h*.55,tip*.55,h],3,'#5aecff')
+            path([tip-14,h,tip-4,h*.55],2,white)
+          }else{
+            path([tip*.26,h,tip*.5,h*1.5,tip*.6,h*.7,tip,h],3,gold)
+          }
+          spark(tip-14,h*1.42,4,ice?'#5cf2ff':gold)
         }
         const neck=tip-(ice?Math.min(32,tip*.42):10)
         if(neck>grip){
@@ -172,18 +197,21 @@ function draw(c,[kind,color],from,to,age,shot) {
           c.beginPath()
           c.moveTo(neck-4,-2);c.lineTo(neck+2,-10);c.lineTo(tip+3,0)
           c.lineTo(neck+2,10);c.lineTo(neck-4,2);c.closePath()
-          c.fillStyle='#68e2ff';c.fill()
-          c.lineWidth=2;c.strokeStyle=ink;c.stroke()
+          c.fillStyle=max?'#aaffff':'#68e2ff';c.fill()
+          c.lineWidth=2;c.strokeStyle=gilded?gold:ink;c.stroke()
+          if(gilded)for(const side of [-1,1]){
+            path([neck+4,side*5,neck-8,side*12,neck-5,side*3],3,'#55ddff')
+          }
           path([neck,0,neck+3,-5,tip-2,0,neck,0],2,white)
           path([neck+3,6,tip-5,1],2,'#2391ff')
-          box(grip-10,-6,21,12,white)
+          box(grip-10,-6,21,12,gilded?gold:white)
           box(grip+2,-4,6,8,color,null)
           box(grip-6,-2,4,4,ink,null)
         }else{
           // The same phone as the desk icon, mounted on a telescoping selfie stick.
           box(grip-10,-5,19,10,'#47466e')
           box(grip+5,-5,4,10,accent,null)
-          box(tip-14,-13,15,26,'#45365f')
+          box(tip-14,-13,15,26,max?gold:'#45365f')
           box(tip-12,-10,11,17,color,null)
           box(tip-10,-7,7,3,white,null)
           box(tip-7,-2,5,3,'#69ffbb',null)
@@ -207,7 +235,12 @@ function draw(c,[kind,color],from,to,age,shot) {
         const v=Math.min(1,Math.max(0,u-i*.18))
         if(v>0)arc(v*dx,v*dy-24*Math.sin(v*Math.PI),4,0,tau,ink,1.5,color)
       }
-      if(t>.3)bubble(px,py-19*lift-6*tail,'收到')
+      if(max && t>.25)for(const side of [-1,1]){
+        const yy=py-19*lift
+        arc(px+side*12,yy,11,side<0?2.3:-.84,side<0?4:.84,gold,3)
+        spark(px+side*25,yy-5,4)
+      }
+      if(t>.3)bubble(px,py-19*lift-6*tail,max?'!!':'收到')
       break
     case 'keyboard': {
       const swing = Math.min(1,t*t*1.3)
@@ -215,11 +248,16 @@ function draw(c,[kind,color],from,to,age,shot) {
         const tip=22+(reach-22)*swing
         path([10,0,tip-15,0],10,ink)
         path([10,0,tip-15,0],6,'#ffc790')
-        if(t<1)arc(0,0,tip,-.7,-.23,color,4)
+        if(t<1)arc(0,0,tip,-.7,-.23,gilded?'#67faff':color,4)
+        if(max){
+          arc(0,0,tip,-1.05,-.1,'#ff602e',6)
+          arc(0,0,tip-4,-.88,0,'#ffd931',3)
+          for(const side of [-1,1])path([tip-9,side*21,tip-32,side*26,tip-18,side*13,tip-44,side*10],3,'#ffb935')
+        }
         local(tip-8,0,0,()=>{
-          box(-11,-23,21,46,'#65517a')
+          box(-11,-23,21,46,gilded?'#331764':'#65517a',gilded?gold:ink)
           for(let i=0;i<18;i++)
-            box(-8+i%3*5.8,-20+Math.floor(i/3)*6,4,4,i===2?'#ff5042':white,null)
+            box(-8+i%3*5.8,-20+Math.floor(i/3)*6,4,4,i===2?'#ff5042':gilded?(i%2?'#ff83dc':'#7dffff'):white,null)
           box(-7,16,14,4,white,null)
         })
       })
@@ -232,10 +270,18 @@ function draw(c,[kind,color],from,to,age,shot) {
     case 'bank': {
       const f=t*t*(3-2*t)
       const x=dx*f,y=dy*f-20*lift
+      if(max)for(let j=1;j<=2;j++){
+        const k=Math.max(0,f-.115*j)
+        local(dx*k,dy*k-20*lift-j*3,t*tau*1.7-j*.48,()=>{
+          c.globalAlpha*=.64/j
+          box(-15,-9,30,18,'#9c6bff',gold)
+          box(-12,-6,24,3,white,null)
+        })
+      }
       if(t<1)path([dx*f*.45,dy*f*.45-13*lift,x,y],4,'#dcbeff')
       local(x,y,t*tau*1.7+tail*.7,()=>{
-        box(-17,-10,34,20,'#5338a9')
-        box(-15,-8,30,3,'#a798ff',null)
+        box(-17,-10,34,20,gilded?'#33144f':'#5338a9',gilded?gold:ink)
+        box(-15,-8,30,3,gilded?gold:'#a798ff',null)
         box(-13,-2,8,6,'#ffdf7c',null)
         for(let j=0;j<4;j++)box(j*6-13,6,4,1,white,null)
         box(5,-2,8,4,'#55f5ff',null)
@@ -243,10 +289,14 @@ function draw(c,[kind,color],from,to,age,shot) {
       break
     }
     case 'stamp':
+      if(max&&t>.75){
+        arc(dx,dy,14+tail*33,0,tau,'#ff5835',4)
+        arc(dx,dy,19+tail*33,0,tau,gold,2)
+      }
       local(px,py-33*lift-13*tail,-.45*lift,()=>{
         box(-6,-21,12,15,color)
-        box(-10,-24,20,7,color)
-        box(-17,-10,34,12,color)
+        box(-10,-24,20,7,gilded?gold:color)
+        box(-17,-10,34,12,gilded?'#ff2465':color,gilded?gold:ink)
         box(-19,0,38,5,ink)
       })
       if(t>.8)local(dx,dy+6,-.18,()=>{
@@ -256,18 +306,26 @@ function draw(c,[kind,color],from,to,age,shot) {
       break
     case 'check':
       local(px,py-18*lift,.2*lift,()=>{
-        box(-14,-17,28,34,white)
+        box(-14,-17,28,34,max?'#ffef9a':white)
         box(-8,-20,16,6,color)
         const points=[-10,0,-2,9,16,-10]
         path(points,8,ink)
         path(points,4,color)
       })
+      if(max)for(const side of [-1,1]){
+        const off=side*(22+tail*12)
+        path([px+off-4,py,px+off,py+5,px+off+7,py-7],3,'#26b785')
+      }
       if(t>.85)arc(dx,dy,21+tail*29,0,tau,color,3)
       break
     case 'coin':
       for(let i=2;i>=0;i--){
         const f=Math.max(0,u-i*.13)
         local(dx*f,dy*f-28*Math.sin(f*Math.PI),lift*.45,()=>{
+          if(max){
+            arc(0,0,15,0,tau,'#ffad32',2.5)
+            spark(11,-10,6)
+          }
           arc(0,0,12,0,tau,ink,2,color)
           arc(0,0,9,0,tau,'#e58a23',2)
           word('¥',0,1,'#793a29')
@@ -278,11 +336,17 @@ function draw(c,[kind,color],from,to,age,shot) {
       const phase=age/.56
       const radius=32+(shot.radius-32)*Math.sin(phase*Math.PI)
       local(0,0,angle+(phase-.45)*tau*1.45,()=>{
-        arc(0,0,radius,-2,0,color,6)
+        if(max){
+          arc(0,0,radius,1.2,3.14,'#248aff',6)
+          arc(0,0,radius-6,1.8,3.14,'#aefbff',3)
+          spark(-radius,0,7,'#93eeff')
+          spark(radius,0,7,'#ff354e')
+        }
+        arc(0,0,radius,-2,0,max?'#ff354e':color,6)
         arc(0,0,radius-7,-1.25,0,white,2)
         arc(0,0,radius-15,-2.3,-1.1,'#f3b8ff',3)
         path([14,0,radius,0],10,ink)
-        path([22,-1,radius,-1],4,'#687193')
+        path([22,-1,radius,-1],4,max?'#76d9ff':'#687193')
         box(24,-6,5,12,'#ffc455')
         path([radius-8,-2,radius-2,-2],2,white)
       })
