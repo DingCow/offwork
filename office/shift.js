@@ -8,7 +8,7 @@ export function guide(game) {
   strip.hidden = game.advanced || strip.parentNode.classList.contains('relevant')
   if (strip.hidden) return
   const copy = game.bossETA > 0 ? '主管还有 ' + game.bossETA + ' 秒到达！'
-    : first ? '把下面的小人拖到亮起的 ＋ 上'
+    : first ? '把下面的图标拖到亮起的 ＋ 上'
     : !game.found.size && game.draws >= 3 && game.draws <= 5 && hand.some(c=>c?.name.length===1)
       ? '拼出「'+game.openingName+'」，好友来帮忙'
     : game.wave===1 ? '文件到终点就会掉血！'
@@ -73,20 +73,12 @@ export async function enter() {
 
 // Convert overtime into a familiar health display. Each heart can be partly full.
 const heart = '<svg viewBox="0 0 16 15" aria-hidden="true"><path d="M2 1h4v2h4V1h4v2h2v6h-2v2h-2v2h-2v2H6v-2H4v-2H2V9H0V3h2z" fill="currentColor"/><path d="M2 3h4v2H4v2H2z" fill="#fff9"/></svg>'
-export const statusStrip = `<div class="countdown"><span>距下班</span><b id="clock"></b></div>
-  <div class="lives" role="meter" aria-label="剩余生命" aria-valuemin="0" aria-valuemax="100">
+export const statusStrip = `<div class="lives" role="meter" aria-label="剩余生命" aria-valuemin="0" aria-valuemax="100">
     ${('<i>'+heart+heart+'</i>').repeat(5)}
     <span class="cover" hidden>免漏单一次</span>
   </div>`
 
 export function updateStatus(game, rules) {
-  const clock = document.querySelector('#clock')
-  const left = Math.max(0, Math.ceil(rules.duration * rules.waves - game.time))
-  const display = left ? Math.floor(left/60)+':'+String(left%60).padStart(2,'0') : '清完就走'
-  if (clock.textContent !== display) {
-    clock.textContent = display
-    clock.previousElementSibling.hidden = !left
-  }
   const lives = document.querySelector('.lives')
   lives.querySelector('.cover').hidden = !game.build.shield
   if (lives.dataset.late === String(game.late)) return

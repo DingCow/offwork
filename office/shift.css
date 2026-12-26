@@ -114,16 +114,11 @@ svg.worker{width:100%;height:100%;overflow:visible;pointer-events:none;flex:none
 .worker .torso{transform-origin:16px 27px;animation:breathe 1.35s steps(2) infinite alternate}
 .worker .eyes{transform-origin:16px 14px;animation:blink 4s steps(1) infinite}
 .worker .hand{transform-origin:17px 25px;animation:wave-hand 1.4s steps(3) infinite alternate}
-.worker.sky .hand{animation-duration:.55s}
-.worker.lilac .hand{animation-duration:.8s}
-.worker.mint .feet{animation:step .38s steps(2) infinite alternate;transform-origin:center}
 .worker[style] .torso{animation:none;transform:translate(var(--reach),var(--raise)) scaleX(var(--side))}
 .worker[style] .hand{animation:none;transform:rotate(var(--swipe))}
-.worker[style].spin .torso,.worker[style].mint .torso{transform:rotate(var(--turn));transform-origin:16px 16px}
-.worker[style].sky .hand,.worker[style].lilac .hand{transform:translate(2px,var(--raise))}
+.worker[style].spin .torso{transform:rotate(var(--turn));transform-origin:16px 16px}
 #app[inert] .worker *{animation-play-state:paused}
 @keyframes breathe{to{transform:translateY(-1px) rotate(3deg)}}
-@keyframes step{to{transform:rotate(-13deg)}}
 @keyframes blink{96%{transform:scaleY(.25)}99%{transform:scaleY(1)}}
 @keyframes wave-hand{to{transform:rotate(-10deg)}}
 .hud{text-align:left;gap:.9cqw;padding:1cqw 2cqw}
@@ -143,13 +138,18 @@ svg.worker{width:100%;height:100%;overflow:visible;pointer-events:none;flex:none
 
 /* Single glance HUD */
 .field .hud{padding:1.35cqw 2cqw;gap:1.6cqw}
-.hud .countdown{display:flex;align-items:center;gap:1.6cqw;min-width:0;white-space:nowrap;font-size:3.8cqw;font-weight:800}
-.countdown #clock{font:900 5.6cqw/1 monospace;letter-spacing:-.2cqw}
-.lives{position:relative;display:flex;gap:.95cqw;margin:auto;align-items:center}
-.lives i{position:relative;width:5.1cqw;height:5cqw;filter:drop-shadow(0 2px #150d32)}
+.lives{position:relative;display:flex;gap:2cqw;margin:0 auto 0 2cqw;align-items:center}
+.lives i{position:relative;width:6.7cqw;height:6.5cqw;filter:drop-shadow(0 2px #150d32)}
 .lives svg{position:absolute;inset:0;width:100%;height:100%;color:#56496c}
 .lives svg+svg{color:#ff5479;clip-path:inset(0 var(--lost) 0 0);transition:clip-path .2s}
 .lives.danger i:first-child{animation:lowHealth .65s infinite alternate}
 @keyframes lowHealth{to{transform:scale(1.24)}}
 .lives .cover{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;color:#9fffe6;background:#342451;font-size:2.6cqw;border-radius:4px;padding:0 1cqw}
 .board .penalty{top:auto;bottom:12%;left:2%;font-weight:bold}
+
+svg.item-icon{width:100%;height:100%;pointer-events:none;overflow:visible;filter:drop-shadow(0 2px #38234630)}
+.item-icon[style]{transform:translate(var(--reach),var(--raise)) rotate(calc(var(--swipe) * .36))}
+.directory-name .item-icon{width:35px;height:35px}
+.ghost:has(.item-icon){width:min(15vmin,75px);height:min(15vmin,75px);padding:0}
+.board .slot.basic.fresh .item-icon{animation:hop .32s ease-out}
+.slot.basic .item-icon{translate:0 -6%}
