@@ -68,7 +68,6 @@
 .nameplate.silver b{text-shadow:0 1px white}
 .nameplate.silver em{background:#38476b}
 .nameplate.silver.evolved{outline:2px solid var(--aura)}
-.board .slot.blank.match{background:#adf7d3}
 .board.preparing .slot.blank:is([data-slot="0"],[data-slot="1"]){background:#d1ffdf;color:#145950}
 .board .nameplate.gold:not(.evolved){
   background:linear-gradient(155deg,#fffad6,#ffe173 55%,#ffb12c);
@@ -129,7 +128,6 @@ svg.worker{width:100%;height:100%;overflow:visible;pointer-events:none;flex:none
 #wave,#late{font-size:3.25cqw;color:#eee6fc}
 .battle .hint{font-size:3.55cqw}
 .controls .mainbtn:disabled{opacity:.78;filter:saturate(.38)}
-.board .slot.blank.match{outline-color:#16866d}
 .nameplate em{z-index:1}
 .slot.basic .worker{transform-origin:center}
 .board .slot.basic.fresh .worker{animation:hop .32s ease-out}
@@ -158,18 +156,7 @@ svg.item-icon{width:100%;height:100%;pointer-events:none;overflow:visible;filter
 .lives{gap:1.2cqw;margin:0 auto 0 1cqw}
 .milestone{font-size:3.4cqw;white-space:nowrap;color:#ffefcc;margin-right:auto}
 .milestone b{font:inherit;color:#ffdc73;font-weight:900}
-.brief-stats,.suggestions{padding:.38em .8em .52em;line-height:1.48}
-.suggestions>div{display:flex;justify-content:space-between;gap:1em}
-.suggestions>div:first-child{color:#086354}
 #skill-tip.pinned.card-focus .tip-close{top:1.3em}
-.plan-layer{position:absolute;inset:0;z-index:4;pointer-events:none}
-.plan-layer i{
-  position:absolute;display:grid;place-items:center;width:12.222%;height:10.577%;
-  border:2px solid #257c68;border-radius:1.6cqw;color:#337461;font:800 6cqw sans-serif;
-}
-.plan-layer i:not(:empty){background:#d1ffeb;border-style:dashed}
-.plan-layer .here{border-color:#126248;box-shadow:0 0 0 2px #faffdc;color:#114f3a}
-.plan-layer .here:not(:empty){background:#78f2bd;border-style:solid}
 .side-top,.side-bottom{display:contents}
 
 /* In landscape, keep the same controls beside the board. Each column
@@ -220,10 +207,42 @@ svg.item-icon{width:100%;height:100%;pointer-events:none;overflow:visible;filter
     width:min(300px,calc(var(--width)*.72));
     left:calc(50% - var(--width)*.49);transform:none;
   }
-  #skill-tip:not(.from-roster) .brief-stats{padding-inline:.5em;font-size:clamp(11px,1.75dvh,14px)}
 }
 @media(max-height:700px) and (max-width:899px){
-  #skill-tip .suggestions,#skill-tip .brief-stats{line-height:1.28;padding:.12em .45em .2em}
-  #skill-tip .suggestions>div{gap:.3em}
   #skill-tip.pinned.card-focus .tip-close{top:1.2em}
+}
+
+/* Short in-character lines, with the attack cue as secondary text. */
+#skill-tip .skill-title :is(.item-icon,.worker){width:2em;height:2em}
+.card-copy,.letter-names{padding:.45em .8em .55em;font-weight:700;line-height:1.45}
+.card-copy small{margin-top:.16em;font-size:.87em;font-weight:500;color:#675674}
+@media(max-height:700px) and (max-width:899px){
+  .card-copy,.letter-names{padding:.25em .58em;line-height:1.3}
+  .card-copy small{line-height:1.35;font-size:11px}
+}
+
+/* End of shift */
+.sheet:has(.recap){width:min(90vw,350px);padding:22px 20px 24px;border-radius:16px}
+.sheet:has(.recap) h2{font-size:clamp(21px,6vw,26px);margin:0 22px 16px}
+.recap .mainbtn{margin-top:18px}
+.award{
+  display:grid;justify-items:center;gap:12px;padding:18px 0;
+  border:2px solid #1f1838;border-radius:12px;
+  background:radial-gradient(ellipse at center,#6d4d89,#2a2149 74%);
+  box-shadow:inset 0 0 0 2px #574575
+}
+.award-title{display:flex;align-items:center;gap:.6em;color:#ffdc7c;font-size:16px;font-weight:800;letter-spacing:.15em}
+.award-title:before,.award-title:after{content:"";height:2px;width:2em;background:#ffcd6c99}
+.portrait{position:relative;width:clamp(78px,14dvh,106px);aspect-ratio:1;margin-top:18px}
+.portrait .crown{position:absolute;left:30%;top:-20%;width:40%;height:auto;z-index:1;transform:rotate(-9deg)}
+.portrait:before,.portrait:after{position:absolute;content:"✦";color:#ffe486;left:-25%;top:18%;font-size:26px;text-shadow:10px 32px #ffac60}
+.portrait:after{left:auto;right:-25%;top:32%;text-shadow:-9px -28px #ffac60}
+.portrait .office-cat{display:block;width:100%;height:100%;background:url(coach.svg) center/contain no-repeat}
+.award strong{font-size:26px;color:#fff5dd;line-height:1.1}
+@media(max-height:470px){
+  .sheet:has(.recap){padding:12px 18px 14px}
+  .sheet:has(.recap) h2{margin-bottom:8px}
+  .recap .mainbtn{margin-top:10px;height:42px}
+  .award{padding:9px 0;gap:4px}
+  .portrait{width:60px;margin-top:12px}
 }

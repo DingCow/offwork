@@ -1,65 +1,41 @@
-import {desk,pitch} from './route.js'
+import {sprite} from './crew.js'
 
+const quips = {
+  刷手机: '手指在上班，本人在放假。',
+  蹲坑: '全公司唯一的单人办公室。',
+  聊天: '消息免打扰，八卦秒回。',
+  闲逛: '只要走得快，就像有事干。',
+  刘丁牧: '键盘一拍，需求就扁了。',
+  刘博闻: '工资刚到账，卡先飞了。',
+  张文庆: '章一盖，锅就归别人了。',
+  黄智恒: '空调开到需求都冻住了。',
+  黄可: '已读，已批，已拎包。',
+  刘琳: '今天我请客，发票记得开。',
+  赖宏: '老板说要周转，我就转了。'
+}
 const styles = {
-  close:'近身单打',line:'直线穿透',priority:'远程单点 · 优先首领',
-  sweep:'范围群攻',spin:'周身群攻'
-}
-const fmt = n=>Number(n.toFixed(2))
-
-export function detail(game, card, index, ordinary) {
-  const stats=game.attackStats(card,index)
-  const merged=ordinary && card.lv<5 ? game.attackStats({...card,lv:card.lv+1},index) : null
-  const upgrade=merged ? '，合成后'+fmt(merged.amount) : ordinary?' · 已满级':''
-  return `<div class="brief-stats">${styles[stats.style]} · 每${fmt(stats.interval)}秒一次
-    <br>射程${Math.round(stats.range*10/pitch)/10}格 · 伤害${fmt(stats.amount)}${upgrade}</div>`
+  close:'单体重击', line:'直线穿透', priority:'优先打首领',
+  sweep:'范围群攻', spin:'旋转群攻'
 }
 
-// Only suggest paths where no other unit needs to be displaced.
-export function plans(g, source, names, placements, hovered) {
-  const letter=g.slots[source].name
-  const available=g.availableLetters()
-  const preview=hovered>=0 && g.open.has(hovered) && !g.slots[hovered]
-  return names.flatMap((name,h)=>{
-    if(!name.includes(letter)||g.team.includes(h))return []
-    const missing=g.missing(h,available)
-    const paths=[]
-    for(const p of placements){
-      if(p.h!==h)continue
-      const target=p.cells[name.indexOf(letter)]
-      if(target!==source && g.slots[target])continue
-      let matches=0
-      if(!p.cells.every((j,k)=>{
-        if(!g.open.has(j)||g.owner[j]>=0)return false
-        if(source===j||!g.slots[j])return true
-        if(g.slots[j].name!==name[k])return false
-        matches++
-        return true
-      }))continue
-      paths.push({cells:p.cells,score:matches*2+Number(target===source)+(preview&&target===hovered?10:0)})
-    }
-    paths.sort((a,b)=>b.score-a.score)
-    return [{name,missing,path:paths[0],priority:h===g.priority||g.draws<=5&&name===g.openingName}]
-  }).sort((a,b)=>Number(!!b.path)-Number(!!a.path)||(b.path?.score??0)-(a.path?.score??0)||Number(b.priority)-Number(a.priority)||a.missing.length-b.missing.length)
+export function detail({name}, {style,range}) {
+  const reach = range < 150 ? '近' : range < 200 ? '中' : '远'
+  return `<div class="card-copy">${quips[name]}
+    <small>${styles[style]} · ${reach}射程</small></div>`
 }
 
-export function planText(rows) {
-  if(!rows.length)return '<div class="brief-stats">对应好友已上场</div>'
-  return '<div class="suggestions">'+rows.map(({name,missing,path},i)=>
-    `<div><b>${!i&&path?'◆ ':''}${name}</b><span>${missing.length?'缺 '+missing.join('、'):'字齐了'}${!path?' · 放不下':''}</span></div>`
-  ).join('')+'</div>'
-}
-
-export function drawPlan(g,source,rows) {
-  const layer=document.querySelector('.plan-layer')
-  const choice=rows?.[0]
-  const html=choice?.path?choice.path.cells.map((j,k)=>{
-    const [x,y]=desk(j)
-    const char=choice.name[k]
-    const vacant=!g.slots[j]||j===source
-    return `<i class="${g.slots[source].name===char?'here':''}" style="left:${(x-22)/3.6}%;top:${(y-22)/4.16}%">${vacant?char:''}</i>`
-  }).join(''):''
-  if(layer.dataset.plan!==html){
-    layer.innerHTML=html
-    layer.dataset.plan=html
-  }
+export function award(name) {
+  const earned = Object.hasOwn(quips,name)
+  return `<div class="award">
+    <div class="award-title">最佳员工</div>
+    <div class="portrait">
+      <svg class="crown" viewBox="0 0 24 14" aria-hidden="true" shape-rendering="crispEdges">
+        <path fill="#321c49" d="M0 2h4v2h2v2h2V4h2V0h4v4h2v2h2V4h2V2h4v6h-2v6H2V8H0z"/>
+        <path fill="#ffbd39" d="M2 4h2v2h2v2h3V6h2V2h2v4h2v2h3V6h2V4h2v4h-2v4H4V8H2z"/>
+        <path fill="#fff7ae" d="M4 9h16v2H4z"/><path fill="#ff526e" d="M11 7h2v3h-2z"/>
+      </svg>
+      ${earned?sprite(name):'<i class="office-cat"></i>'}
+    </div>
+    <strong>${earned?name:'全员摸鱼'}</strong>
+  </div>`
 }

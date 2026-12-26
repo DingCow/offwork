@@ -1,13 +1,14 @@
 // The first five waves reserve the threat strip for onboarding until a boss arrives.
-export function guide(game) {
+export function guide(game, holdingLetter) {
   const board = document.querySelector('.board')
   const strip = document.querySelector('.coach')
   const hand = game.slots.slice(20)
   const first = !game.slots.slice(0,20).some(Boolean)
-  board.classList.toggle('preparing', first)
+  board.classList.toggle('preparing', first && !holdingLetter)
   strip.hidden = game.advanced || strip.parentNode.classList.contains('relevant')
   if (strip.hidden) return
   const copy = game.bossETA > 0 ? '主管还有 ' + game.bossETA + ' 秒到达！'
+    : holdingLetter ? ''
     : first ? '拖动图标，放到亮起的 ＋ 上'
     : !game.found.size && game.draws >= 3 && game.draws <= 5 && hand.some(c=>c?.name.length===1)
       ? '拼出「'+game.openingName+'」，好友来帮忙'
