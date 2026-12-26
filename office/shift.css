@@ -140,3 +140,16 @@ svg.worker{width:100%;height:100%;overflow:visible;pointer-events:none;flex:none
 .board .slot.basic.fresh .worker{animation:hop .32s ease-out}
 @keyframes hop{0%{transform:scale(.8)}55%{transform:translateY(-12%) scale(1.16)}}
 @media(prefers-reduced-motion:reduce){.nameplate .worker{transition:none}}
+
+/* Single glance HUD */
+.field .hud{padding:1.35cqw 2cqw;gap:1.6cqw}
+.hud .countdown{display:flex;align-items:center;gap:1.6cqw;min-width:0;white-space:nowrap;font-size:3.8cqw;font-weight:800}
+.countdown #clock{font:900 5.6cqw/1 monospace;letter-spacing:-.2cqw}
+.lives{position:relative;display:flex;gap:.95cqw;margin:auto;align-items:center}
+.lives i{position:relative;width:5.1cqw;height:5cqw;filter:drop-shadow(0 2px #150d32)}
+.lives svg{position:absolute;inset:0;width:100%;height:100%;color:#56496c}
+.lives svg+svg{color:#ff5479;clip-path:inset(0 var(--lost) 0 0);transition:clip-path .2s}
+.lives.danger i:first-child{animation:lowHealth .65s infinite alternate}
+@keyframes lowHealth{to{transform:scale(1.24)}}
+.lives .cover{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;color:#9fffe6;background:#342451;font-size:2.6cqw;border-radius:4px;padding:0 1cqw}
+.board .penalty{top:auto;bottom:12%;left:2%;font-weight:bold}
