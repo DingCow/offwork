@@ -4,7 +4,7 @@ function attack(style, range, power, interval) {
 }
 export const profiles = {
   蹲坑: attack('close', 86, 29, .85),
-  闲逛: attack('sweep', 82, 14, .7),
+  闲逛: attack('spin', 82, 14, .7),
   刷手机: attack('line', 132, 15, .75),
   聊天: attack('priority', 198, 17, 1.05),
   刘丁牧: attack('close', 102, 46, .76),
@@ -13,7 +13,7 @@ export const profiles = {
   赖宏: attack('spin', 120, 24, .75),
   黄智恒: attack('line', 158, 24, .75),
   刘博闻: attack('priority', 222, 34, .85),
-  刘琳: attack('priority', 218, 26, 1)
+  刘琳: attack('priority', 218, 31, .85)
 }
 
 // Pick a straight, forward-facing strip. A small aim correction lets a thrust

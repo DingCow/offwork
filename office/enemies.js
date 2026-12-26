@@ -1,10 +1,28 @@
-// One set of stats for the entire run. Each wave spreads its files over 19 seconds.
+// Each row is [files, durability, favour for clearing all files, supervisor HP].
+// Rewards belong to the originating wave, even if it overlaps the next one.
 export const enemies = [
-  {name:'文件怪', hp:185, speed:64, cost:2},
-  {name:'主管', hp:3000, speed:40, cost:12}
+  {name:'文件怪', cost:2},
+  {name:'主管', cost:12}
 ]
-export const waves = [6,8,11,15,19,22,25,28,31,34,37,40,43,46,49]
-  .map((count,i)=>({count, boss:(i+1)%5===0 ? 1 : undefined}))
+export const waves = [
+  [ 6, 115,  6],
+  [ 8, 135,  8],
+  [10, 155, 10],
+  [13, 185, 12],
+  [16, 220, 13, 2000],
+  [19, 255, 14],
+  [22, 295, 15],
+  [25, 340, 16],
+  [28, 390, 17],
+  [31, 440, 18, 3900],
+  [34, 485, 19],
+  [37, 530, 20],
+  [40, 570, 21],
+  [44, 615, 22],
+  [48, 660, 23, 5800]
+].map(([count,hp,budget,bossHP],i)=>({
+  count, hp, budget, speed:56+i*2, bossHP, boss:bossHP ? 1 : undefined
+}))
 
 // Draw on an integer grid so the portrait and the walking sprite share a silhouette.
 const ink='#251934', white='#fffdf3', gold='#ffbf34', red='#ff4650'

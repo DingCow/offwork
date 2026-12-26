@@ -1,3 +1,4 @@
+import { spinAngle, spinDuration } from "./whirl.js"
 import {extension} from "./targeting.js"
 // All coordinates are on a 32px sprite grid. Limbs and props have their own
 // pivots, so the attack can animate without moving the touch target.
@@ -72,6 +73,12 @@ export function sprite(name) {
 export function animateCard(node, motion, time, reduced) {
   const actor=node.querySelector('.worker,.item-icon')
   if(!actor)return
+  if(!reduced && motion?.spin && time-motion.t<spinDuration){
+    actor.style.animation='none'
+    actor.style.transformOrigin='center'
+    actor.style.transform='rotate('+spinAngle(time-motion.t)+'rad)'
+    return
+  }
   const attacking=!reduced && motion && time-motion.t<(motion.stroke?.life??.4)
   if(!attacking){
     if(actor.hasAttribute('style'))actor.removeAttribute('style')

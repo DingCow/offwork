@@ -1,3 +1,4 @@
+import { drawWhirl } from "./whirl.js"
 import { extension } from "./targeting.js"
 import { pitch, vertical } from "./route.js"
 // A short wind-up on the card and a separate contact pose on the job.
@@ -6,7 +7,7 @@ const moves = {
   蹲坑:   ['roll',  '#ff9c83', '厕纸滚滚'],
   刷手机: ['phone', '#45def8', '自拍杆连戳'],
   聊天:   ['talk',  '#cea2ff', '消息轰炸'],
-  闲逛:   ['shoe',  '#66e6b3', '绕圈快走'],
+  闲逛:   ['shoe',  '#66e6b3', '原地旋风'],
   刘丁牧: ['keyboard','#ffc059','键盘重拍'],
   刘博闻: ['bank', '#c6a9ff', '刷卡飞镖'],
   张文庆: ['stamp', '#ff7969', '全员盖章'],
@@ -30,13 +31,14 @@ export function paintAttacks(ctx, game, time, fallback) {
   for(const [seat,h] of game.team.entries()){
     const card=game.leaders[h]??game.slots[seat]
     const motion=card?.motion
+    if(motion?.spin)drawWhirl(ctx,game.origin(seat),motion.spin,time-motion.t)
     if(!motion?.stroke)continue
     const age=time-motion.t
     if(age>=0 && age<motion.stroke.life)
       draw(ctx,moves[card.name],motion.origin,motion.origin,age,motion)
   }
   for (const shot of game.shots) {
-    if (shot.burst) continue
+    if (shot.burst || shot.name==='闲逛') continue
     const move = moves[shot.name]
     if (!move || shot.style === 'line' || shot.style === 'skill' || shot.effect === 'bounce' || shot.effect === 'paper') {
       fallback(shot, Math.min(1,Math.max(0,(time-shot.t)/(shot.duration??.25))))
@@ -59,7 +61,7 @@ export function paintAttacks(ctx, game, time, fallback) {
   for (const [id,pose] of poses) {
     const {shot,move}=pose
     const age=time-shot.t
-    if (age<0 || age>=(shot.stroke?.life??.56)) {
+    if (age<0 || age>=.56) {
       poses.delete(id)
       continue
     }
@@ -206,18 +208,6 @@ function draw(c,[kind,color],from,to,age,shot) {
         if(v>0)arc(v*dx,v*dy-24*Math.sin(v*Math.PI),4,0,tau,ink,1.5,color)
       }
       if(t>.3)bubble(px,py-19*lift-6*tail,'收到')
-      break
-    case 'shoe':
-      for(let i=0;i<3;i++){
-        const a=i*tau/3+age*10
-        const r=12+19*u
-        arc(px*.66,py*.66,r,a-.95,a,color,4)
-        local(px*.66+r*Math.cos(a),py*.66+r*Math.sin(a),a+1.57,()=>{
-          box(-10,-7,11,12,color)
-          box(-10,0,22,8,white)
-          path([-8,5,10,5],2,ink)
-        })
-      }
       break
     case 'keyboard': {
       const swing = Math.min(1,t*t*1.3)
