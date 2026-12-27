@@ -77,7 +77,7 @@ function launch(ctx, name, level) {
       swipe(1400,5700,.075,.33)
       pop(2410,1750,.083,.09,.01)
       break
-    case '黄可':
+    case '黄可可':
       swipe(1600,4050,.07,.24)
       swipe(3200,1450,.13,.33,.036)
       break

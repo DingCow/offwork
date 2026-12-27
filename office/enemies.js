@@ -4,22 +4,24 @@ export const enemies = [
   {name:'文件怪', cost:2},
   {name:'主管', cost:12}
 ]
+// With no pre-dealt units, pay out more of the same 234 favour early.
+// The two starting draws have to handle the first files on their own.
 export const waves = [
-  [ 6, 115,  6],
-  [ 8, 135,  8],
-  [10, 155, 10],
-  [13, 185, 12],
-  [16, 220, 13, 2000],
-  [19, 255, 14],
-  [22, 295, 15],
-  [25, 340, 16],
-  [28, 390, 17],
-  [31, 440, 18, 3900],
-  [34, 485, 19],
-  [37, 530, 20],
-  [40, 570, 21],
-  [44, 615, 22],
-  [48, 660, 23, 5800]
+  [ 6,  82, 12],
+  [ 8, 102, 12],
+  [10, 135, 12],
+  [13, 170, 12],
+  [16, 205, 12, 1700],
+  [19, 245, 13],
+  [22, 290, 14],
+  [25, 335, 15],
+  [28, 390, 16],
+  [31, 440, 17, 3900],
+  [34, 485, 18],
+  [37, 530, 19],
+  [40, 570, 20],
+  [44, 615, 21],
+  [48, 660, 21, 5800]
 ].map(([count,hp,budget,bossHP],i)=>({
   count, hp, budget, speed:56+i*2, bossHP, boss:bossHP ? 1 : undefined,
   // In the final stretch files arrive in small runs. The gap after

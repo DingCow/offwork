@@ -6,6 +6,9 @@ import { waves } from '../office/enemies.js'
 import { recordHit } from '../office/feedback.js'
 import { award } from '../office/inspect.js'
 import { sprite } from '../office/crew.js'
+import { secondaryPower } from '../office/targeting.js'
+import { recruitRules, rollLetter, pickLetter } from '../office/recruit.js'
+import { completeName, matchNames, missingLetters, nameMarkup, namePatterns } from '../office/names.js'
 
 test('the whole pitch is a valid drag target and the path is never the recycle bin',()=>{
   const edge=pitch/2-.1
@@ -61,4 +64,85 @@ test('the award keeps the deployed outfit, short name and a single crown',()=>{
   assert.ok(silver.includes(sprite('刘博闻',3,false)))
   assert.ok(award('刷手机',{level:3}).includes(sprite('刷手机',3)))
   assert.ok(award('暂无').includes('全员摸鱼'))
+})
+
+test('two paid opening draws always buy playable units and normal letters are spaced',()=>{
+  const game={draws:1,noGold:0,found:new Set(),random:()=>0}
+  assert.equal(recruitRules.initial,10)
+  assert.equal(recruitRules.initial,2*recruitRules.base)
+  assert.equal(rollLetter(game,true,true),false)
+  game.draws++
+  assert.equal(rollLetter(game,false,false),false)
+  game.draws++
+  assert.equal(rollLetter(game,false,false),true)
+  game.draws++
+  assert.equal(rollLetter(game,false,false),false)
+  assert.equal(rollLetter(game,false,true),true)
+  game.random=()=>.99
+  game.noGold=3
+  assert.equal(rollLetter(game,false,false),true)
+  game.found.add(4)
+  assert.equal(rollLetter(game,false,false),false)
+  game.noGold=6
+  assert.equal(rollLetter(game,false,false),true)
+})
+
+test('a single 可 cannot fill both positions or clear the selected name',()=>{
+  const names=['黄可可']
+  const available=['黄','可']
+  const game={priority:0,formation:{needs:()=>[]},availableLetters:()=>available,
+    missing:(h,tiles)=>missingLetters(names[h],tiles),int:()=>0}
+  const missing=game.missing(0,available)
+  assert.deepEqual(missing,['可'])
+  assert.equal(nameMarkup(names[0],missing),'<b>黄</b><b>可</b>可')
+  assert.equal(nameMarkup(names[0],missing,true),'黄可<i>可</i>')
+  assert.equal(pickLetter(game,names),'可')
+  assert.deepEqual(available,['黄','可'])
+  assert.deepEqual(missingLetters(names[0],['可','可']),['黄'])
+  assert.deepEqual(missingLetters(names[0],['可','黄','可']),[])
+})
+
+test('both silver spellings have one owner and the full name takes precedence',()=>{
+  const patterns=namePatterns(['黄可可','赖宏','刘丁牧'])
+  const game={slots:[],owner:[],open:new Set([0,1,2,8,9])}
+  for(const [i,name] of [[0,'黄'],[1,'可'],[8,'可'],[9,'可']])game.slots[i]={name}
+  for(const [i,label] of [[0,'黄可'],[8,'可可']]){
+    const match=matchNames(game,patterns,[{h:0,cells:[i,i+1]}])
+    assert.deepEqual(match,[{h:0,cells:[i,i+1],short:true,text:label}])
+    assert.ok(award('黄可可',{short:true,form:label}).includes('<strong>'+label+'</strong>'))
+  }
+  game.slots[2]={name:'可'}
+  assert.deepEqual(matchNames(game,patterns),[{h:0,cells:[0,1,2],short:false,text:'黄可可'}])
+  assert.ok(!patterns.some(p=>p.text==='刘丁'))
+})
+
+test('promoting from either end preserves the locked tiles and refuses a blocked desk',()=>{
+  for(const [pair,need] of [['黄可','可'],['可可','黄']]){
+    for(const cells of [[0,1,2],[8,12,13]])for(const start of [0,1]){
+      const seats=cells.slice(start,start+2)
+      const slots=[]
+      seats.forEach((j,k)=>slots[j]={name:pair[k],locked:k===1})
+      slots[20]={name:need}
+      const originals=slots.filter(Boolean)
+      const game={slots,open:new Set(seats),short:new Map([[0,pair]]),
+        needed:()=>need,formation:{cells:()=>seats},
+        refresh:p=>assert.deepEqual(p,[{h:0,cells}])}
+      assert.ok(completeName(game,20,0,'黄可可'))
+      assert.deepEqual(slots.filter(Boolean),originals)
+      cells.forEach(j=>game.open.add(j))
+      assert.equal(completeName(game,20,0,'黄可可'),'')
+      assert.equal(slots[20],null)
+      assert.equal(cells.map(j=>slots[j].name).join(''),'黄可可')
+      assert.ok(originals.every(tile=>cells.some(j=>slots[j]===tile)))
+    }
+  }
+})
+
+test('the baton only spreads secondary damage in a crowd, leaving other attacks alone',()=>{
+  assert.equal(secondaryPower('赖宏',30,1),30)
+  assert.equal(secondaryPower('赖宏',30,4),30)
+  assert.equal(secondaryPower('赖宏',30,7),15)
+  assert.equal(secondaryPower('赖宏',30,12),12)
+  assert.equal(secondaryPower('闲逛',30,12),30)
+  assert.equal(secondaryPower('黄可可',30,12),30)
 })

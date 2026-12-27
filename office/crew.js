@@ -7,7 +7,7 @@ const wardrobe = {
   刘博闻:['credit','#432840','#7053ce','specs','bank'],
   张文庆:['redstamp','#723248','#df504b','specs','stamp'],
   黄智恒:['frost','#394b87','#309fdf','swept','ice'],
-  黄可:['ok','#4f3454','#28ae84','bun','check'],
+  黄可可:['ok','#4f3454','#28ae84','bun','check'],
   刘琳:['cash','#904534','#ffad33','pony','cash'],
   赖宏:['spin','#30233f','#494989','cap','baton']
 }
@@ -122,7 +122,7 @@ export function sprite(name,level=1,gold=false) {
     return `<svg class="item-icon" data-level="${level}" aria-hidden="true" viewBox="0 0 32 33" shape-rendering="crispEdges">${art}</svg>`
   }
   const [pose,baseHair,shirt,style,prop] = wardrobe[name]
-  const hair=gold?{keyboard:'#cb3826',bank:'#843ed2',stamp:'#ab1850',ice:'#1675db'}[prop]:baseHair
+  const hair=gold?{keyboard:'#cb3826',bank:'#843ed2',stamp:'#ab1850',ice:'#1675db',check:'#703567'}[prop]??baseHair:baseHair
   const kit=uniform(prop,level,gold,shirt)
   const glasses=style==='specs'
   const cap=style==='cap'

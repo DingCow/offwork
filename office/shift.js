@@ -1,20 +1,17 @@
-// The first five waves reserve the threat strip for onboarding until a boss arrives.
+// Keep placement a choice. The only early reminder is about the goal.
 export function guide(game, holdingLetter) {
-  const board = document.querySelector('.board')
   const strip = document.querySelector('.coach')
-  const hand = game.slots.slice(20)
-  const first = !game.slots.slice(0,20).some(Boolean)
-  board.classList.toggle('preparing', first && !holdingLetter)
-  strip.hidden = game.advanced || strip.parentNode.classList.contains('relevant')
-  if (strip.hidden) return
-  const copy = holdingLetter ? ''
-    : first ? '拖动图标，放到亮起的 ＋ 上'
-    : !game.found.size && game.draws >= 3 && game.draws <= 5 && hand.some(c=>c?.name.length===1)
-      ? '拼出「'+game.openingName+'」，好友来帮忙'
-    : game.wave===1 ? '文件到终点就会掉血！'
-    : ''
-  strip.hidden = !copy
-  if (strip.textContent !== copy) strip.textContent = copy
+  strip.hidden = holdingLetter || game.wave !== 1 || !game.slots.slice(0,20).some(Boolean)
+  if (!strip.hidden && !strip.textContent) strip.textContent = '文件到终点就会掉血！'
+}
+
+// A tap on the key explains it without spending it or choosing a desk.
+export function showLocks() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  for (const lock of document.querySelectorAll('.slot.locked.available svg')) {
+    lock.animate([{scale:'1'}, {scale:'1.35',offset:.45}, {scale:'1'}],
+      {duration:440,iterations:2,easing:'ease-out'})
+  }
 }
 
 // Decode once in the game's unlocked AudioContext. Keep the built-in fallback

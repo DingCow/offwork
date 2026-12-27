@@ -9,11 +9,18 @@ export const profiles = {
   聊天: attack('priority', 198, 17, 1.05),
   刘丁牧: attack('close', 102, 46, .76),
   张文庆: attack('sweep', 100, 23, .75),
-  黄可: attack('sweep', 94, 19, .65),
-  赖宏: attack('spin', 120, 24, .75),
+  黄可可: attack('sweep', 94, 19, .65),
+  赖宏: attack('spin', 120, 21, .8),
   黄智恒: attack('line', 158, 24, .75),
   刘博闻: attack('priority', 222, 34, .85),
-  刘琳: attack('priority', 218, 38, .8)
+  刘琳: attack('priority', 218, 34, .8)
+}
+
+// 赖宏 still reaches every file in his circle. Beyond the primary hit and
+// three full-strength neighbours, spread the extra hits across the crowd.
+export function secondaryPower(name, power, targets) {
+  if (name !== '赖宏' || targets <= 4) return power
+  return power * Math.max(.4, 3 / (targets - 1))
 }
 
 // Pick a straight, forward-facing strip. A small aim correction lets a thrust
