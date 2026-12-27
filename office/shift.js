@@ -1,11 +1,8 @@
-// Reuse the short first-wave hint. It disappears on the first throw.
+// Keep placement a choice. The only early reminder is about the goal.
 export function guide(game, holdingLetter) {
   const strip = document.querySelector('.coach')
-  strip.hidden = holdingLetter || game.wave!==1 || game.cd[1]>0 || !game.slots.slice(0,20).some(Boolean)
-  if(strip.hidden)return
-  if(!strip.dataset.shown && game.time>=4 && game.jobs.some(job=>job.d>50 && job.hp>job.reserved))strip.dataset.shown='1'
-  const label = strip.dataset.shown ? '划一下文件，把锅甩回去！' : '文件到终点就会掉血！'
-  if(strip.textContent!==label)strip.textContent=label
+  strip.hidden = holdingLetter || game.wave !== 1 || !game.slots.slice(0,20).some(Boolean)
+  if (!strip.hidden && !strip.textContent) strip.textContent = '文件到终点就会掉血！'
 }
 
 // A tap on the key explains it without spending it or choosing a desk.

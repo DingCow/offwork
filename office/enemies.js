@@ -4,37 +4,55 @@ export const enemies = [
   {name:'文件怪', cost:2},
   {name:'主管', cost:12}
 ]
-// A single close pair lets the first throw catch two files.
-const openingTimes = [0,3.1,4,8,11.8,15.2]
-
-// With no pre-dealt units, pay out more of the same 234 favour early.
-// The two starting draws have to handle the first files on their own.
+// Three five-wave stretches. Keep the same 234 favour while increasing the
+// number of files, their durability and their pace after both rewards.
 export const waves = [
-  [ 6,  82, 12],
-  [ 8, 102, 12],
-  [10, 135, 12],
-  [13, 170, 12],
-  [16, 205, 12, 1700],
-  [19, 245, 13],
-  [22, 290, 14],
-  [25, 335, 15],
-  [28, 390, 16],
-  [31, 440, 17, 3900],
-  [34, 485, 18],
-  [37, 530, 19],
-  [40, 570, 20],
-  [44, 615, 21],
-  [48, 660, 21, 5800]
+  [ 6,  80, 12],
+  [ 9, 120, 12],
+  [11, 165, 12],
+  [14, 196, 12],
+  [16, 218, 12, 1180],
+  [21, 265, 13],
+  [24, 310, 14],
+  [27, 350, 15],
+  [29, 398, 16],
+  [31, 432, 17, 3300],
+  [35, 505, 18],
+  [38, 566, 19],
+  [41, 635, 20],
+  [45, 700, 21],
+  [48, 755, 21, 6300]
 ].map(([count,hp,budget,bossHP],i)=>({
-  count, hp, budget, speed:56+i*2, bossHP, boss:bossHP ? 1 : undefined,
-  // In the final stretch files arrive in small runs. The gap after
-  // each run gives the same number of enemies and the same payout.
+  count, hp, budget, speed:56+i*3,
+  boss:bossHP ? 1 : undefined, bossHP, bossSpeed:40+Math.floor(i/5)*3,
+  // Groups of five tighten up gradually. A gap after each run leaves
+  // room to see individual files and react before the next rush.
   at(index) {
-    if(i===0)return openingTimes[index]
-    const rush=Math.max(0,i-9)*.025
-    return (index-(index%6)*rush)*19/count
+    const rush=Math.min(.2,i*.04)
+    return (index-index%5*rush)*19/count
   }
 }))
+
+// Resolve the entire tick first. A lethal leak overrides a simultaneous
+// kill. On a win, the last supervisor never offers an unusable upgrade.
+export function settleWave(game,defeated,rules) {
+  if(game.status!=='run')return
+  if(game.late>=rules.limit) {
+    game.status='lose'
+    return
+  }
+  if(defeated && game.build.onDefeat(defeated,rules.waves))return
+  if(game.time-game.waveStart<rules.duration || game.enemies.current)return
+  if(game.wave===rules.waves) {
+    if(!game.jobs.length)game.status='win'
+    return
+  }
+  game.waveStart=game.time
+  game.wave++
+  game.spawned=0
+  game.boss=false
+  game.build.startWave()
+}
 
 // Draw on an integer grid so the portrait and the walking sprite share a silhouette.
 const ink='#251934', white='#fffdf3', gold='#ffbf34', red='#ff4650'
