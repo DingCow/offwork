@@ -22,7 +22,7 @@ test('the whole pitch is a valid drag target and the path is never the recycle b
   assert.ok(Number.isNaN(deskAt(-40,0)))
 })
 
-test('only the last five waves bunch up, without changing count or payout',()=>{
+test('one early pair and the last five rushes keep the same count and payout',()=>{
   assert.equal(waves.reduce((sum,w)=>sum+w.count,0),381)
   assert.equal(waves.reduce((sum,w)=>sum+w.budget,0),234)
   for(const [i,w] of waves.entries()){
@@ -30,7 +30,9 @@ test('only the last five waves bunch up, without changing count or payout',()=>{
     assert.equal(times[0],0)
     assert.ok(times.at(-1)<19)
     assert.ok(times.slice(1).every((v,j)=>v>times[j]))
-    if(i<10)times.forEach((v,j)=>assert.equal(v,j*19/w.count))
+    if(i===0){
+      assert.deepEqual(times,[0,3.1,4,8,11.8,15.2])
+    }else if(i<10)times.forEach((v,j)=>assert.equal(v,j*19/w.count))
     else{
       assert.ok(times[1]<19/w.count)
       assert.equal(times[6],6*19/w.count)

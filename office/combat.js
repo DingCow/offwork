@@ -103,13 +103,28 @@ function impact(ctx, name, level) {
 // Group simultaneous hits, favour contact over wind-up, and use real time
 // so double speed and area attacks do not produce a wall of sound.
 export function playCombat(game, ctx, notify, softenMusic) {
-  const {launchCue, impactCue} = game
-  if (!launchCue && !impactCue) return
-  game.launchCue = game.impactCue = null
+  const {launchCue, impactCue, panCue} = game
+  if (!launchCue && !impactCue && !panCue) return
+  game.launchCue = game.impactCue = game.panCue = null
   if (!ctx || ctx.state !== 'running') return
   if (!clocks.has(game)) clocks.set(game,{launch:-1,impact:-1})
   const last = clocks.get(game)
   const now = ctx.currentTime
+  // The handle whistles, then a short metallic clank at each collision.
+  // Keep this channel independent of the regular wind-up / contact pair.
+  if(panCue && (panCue!=='bonk'||now-(last.pan??-1)>.095)){
+    if(panCue==='fling'){
+      pulse(ctx,'noise',370,4900,.18,.48)
+      pulse(ctx,'triangle',260,680,.115,.27)
+    }else{
+      const boss = panCue==='clang'
+      pulse(ctx,'triangle',boss?315:590,boss?104:205,.16,.28)
+      pulse(ctx,'sine',boss?1191:1520,boss?1050:1480,boss ? .31 : .12,.11)
+      pulse(ctx,'noise',4800,750,.07,.36)
+    }
+    last.pan=now
+    softenMusic()
+  }
   if (impactCue && now-last.impact >= .18) {
     impact(ctx,impactCue.name,now-last.impact < .29 ? .68 : 1)
     last.impact = now

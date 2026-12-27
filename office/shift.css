@@ -49,7 +49,14 @@
 #cash{color:#ffda66;font:bold 4.8cqw monospace}
 .bench .slot.blank{background:#231c3a;color:#79689b;border:2px dashed #746097}
 .recycle{background:#693955;color:#ffd1bd;box-shadow:inset 0 3px #a45b79,inset 0 -4px #482640}
-.simple .controls .mainbtn{flex-basis:72%}
+.simple .controls .mainbtn{flex-basis:68%}
+.simple .controls [data-action="back"]{display:inline-flex}
+.controls .sub>span{font:700 1.06em monospace;color:#f1d5ff}
+.controls [data-action="back"] svg{width:1.95em;height:1.25em}
+.controls [data-action="back"]:enabled{
+  background:linear-gradient(#ed6e58,#bd4254);color:#fff9d1;
+  box-shadow:inset 0 3px #ffa275,inset 0 -4px #8e2c46,0 3px #18122c
+}
 .controls{margin-top:.6cqw}
 .simple .hint{color:#ffedc0}
 /* Leave space for both the full roster and the three-button skill bar. */
@@ -104,16 +111,19 @@ svg.worker{width:100%;height:100%;overflow:visible;pointer-events:none;flex:none
 .ghost:has(.worker){width:15vmin;height:15vmin;max-width:75px;max-height:75px;padding:0;background:#ffefc9}
 .directory-name{display:flex;gap:5px;align-items:center;justify-content:center;padding:5px}
 .directory-name .worker{width:35px;height:35px}
-.worker .torso{transform-origin:16px 27px;animation:breathe 1.35s steps(2) infinite alternate}
-.worker .eyes{transform-origin:16px 14px;animation:blink 4s steps(1) infinite}
-.worker .hand{transform-origin:17px 25px;animation:wave-hand 1.4s steps(3) infinite alternate}
-.worker[style] .torso{animation:none;transform:translate(var(--reach),var(--raise)) scaleX(var(--side))}
-.worker[style] .hand{animation:none;transform:rotate(var(--swipe))}
-.worker[style].spin .torso{transform:rotate(var(--turn));transform-origin:16px 16px}
-#app[inert] .worker *{animation-play-state:paused}
-@keyframes breathe{to{transform:translateY(-1px) rotate(3deg)}}
-@keyframes blink{96%{transform:scaleY(.25)}99%{transform:scaleY(1)}}
-@keyframes wave-hand{to{transform:rotate(-10deg)}}
+/* Non-playing portraits use a single whole-body idle pose. Live cards
+   follow the game clock in poses.js, including while paused or at 2x. */
+@media(prefers-reduced-motion:no-preference){
+  body:not(.reduce) :is(.portrait,.directory-name,#skill-tip) .worker .figure{
+    transform-origin:22px 45px;animation:stand-easy 2.2s ease-in-out infinite
+  }
+  body:not(.reduce) :is(.portrait,.directory-name,#skill-tip) .worker .eyes{
+    transform-origin:22px 20px;animation:office-blink 3.8s ease-in-out infinite
+  }
+  .directory-name:nth-child(even) .worker :is(.figure,.eyes){animation-delay:-1.4s}
+}
+@keyframes stand-easy{50%{transform:scale(1.01,.978) rotate(1.5deg)}}
+@keyframes office-blink{0%,94%,100%{transform:none}97%{transform:scaleY(.13)}}
 .hud{text-align:left;gap:.9cqw;padding:1cqw 2cqw}
 .hud b{font:900 4.6cqw/1.1 sans-serif;letter-spacing:0}
 .hud>div:first-child{min-width:29cqw}

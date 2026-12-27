@@ -1,3 +1,5 @@
+import {panPoint} from './pan.js'
+
 // Hit points and XP have already been applied. Combine only the visible
 // amounts, including the three contacts from a single thrust.
 export function recordHit(effects,shot,now) {
@@ -25,7 +27,7 @@ export function recordHit(effects,shot,now) {
 // A soft window through the transparent effects canvas preserves the eyes,
 // crown and sunglasses underneath, without cutting a hole in the weapon.
 let mask
-function clearFace(ctx,job) {
+function clearFace(ctx,job,[x,y]) {
   if(!mask){
     mask=document.createElement('canvas')
     mask.width=mask.height=96
@@ -37,16 +39,16 @@ function clearFace(ctx,job) {
     pen.fillStyle=gradient
     pen.fillRect(0,0,96,96)
   }
-  const [x,y]=job.pt
   const r=job.boss?24:14
   ctx.drawImage(mask,x-r,y-r-(job.boss?4:2),r*2,r*2)
 }
 
-function healthBars(ctx,game) {
+function healthBars(ctx,game,time,reduced) {
   const boss=game.enemies.current
   for(const job of game.jobs){
     if(job.boss || job.hp>=job.max)continue
-    const x=Math.round(job.pt[0]),y=Math.round(job.pt[1])-17
+    const [cx,cy]=panPoint(game,job,time,reduced)
+    const x=Math.round(cx),y=Math.round(cy)-17
     if(boss && Math.abs(x-boss.pt[0])<33 && Math.abs(y-boss.pt[1])<26)continue
     const hp=job.hp/job.max
     ctx.fillStyle='#251934'
@@ -99,7 +101,7 @@ export function paintFeedback(ctx,game,time,reduced) {
     ctx.globalCompositeOperation='destination-out'
     for(const job of game.jobs){
       ctx.globalAlpha=job.boss||job===game.enemies.focus?1:.65
-      clearFace(ctx,job)
+      clearFace(ctx,job,panPoint(game,job,time,reduced))
     }
     ctx.globalCompositeOperation='source-over'
     const latest=new Map()
@@ -111,6 +113,6 @@ export function paintFeedback(ctx,game,time,reduced) {
     if(latest.size)numbers(ctx,[...latest.values()],game.jobs,time)
   }
   ctx.globalAlpha=1
-  healthBars(ctx,game)
+  healthBars(ctx,game,time,reduced)
   ctx.restore()
 }

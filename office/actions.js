@@ -1,6 +1,6 @@
-import { drawWhirl } from "./whirl.js"
+import { drawWhirl, spinAngle, spinDuration } from "./whirl.js"
 import { extension } from "./targeting.js"
-import { pitch, vertical } from "./route.js"
+import { releasePoint } from "./poses.js"
 // A short wind-up on the card and a separate contact pose on the job.
 // Keep the prop upright even when the job is below or behind the card.
 const moves = {
@@ -57,14 +57,12 @@ export function paintAttacks(ctx, game, time, fallback) {
     if (shot.secondary) continue
     const id=shot.from.join(',')
     if (poses.get(id)?.shot !== shot) {
-      // Keep range calculations at the footprint centre. The drawn hand is
-      // on the first tile; only the radial sweep orbits the full footprint.
-      const origin=shot.from.slice()
-      const hero=game.leaders.findIndex(unit=>unit.name===shot.name)
-      if(hero>=0 && move[0]!=='baton'){
-        const cells=game.formation.cells(hero)
-        if(cells.length>1)origin[vertical(cells)?1:0]-=(cells.length-1)*pitch/2
-      }
+      // Combat still measures from the footprint centre. The throw itself
+      // leaves the hand on the first cell, including on vertical cards.
+      const kind=move[0]
+      const origin=shot.motion && kind!=='baton'
+        ? releasePoint(kind==='coin'?'cash':kind,shot.motion,kind==='bank' ? .11 : .145)
+        : shot.from
       poses.set(id,{shot,move,origin})
     }
   }
@@ -189,11 +187,29 @@ function draw(c,[kind,color],from,to,age,shot) {
       const stroke=shot.stroke
       const progress=extension(stroke,age)
       const ice=kind==='ice'
-      const tip=26+(stroke.reach-26)*progress
-      const grip=4+progress*10
-      const accent=max||stroke.finish?'#ffda59':color
+      const accent=max||stroke.finish?"#ffda59":color
+      let tip=26+(stroke.reach-26)*progress
+      let direction=stroke.angle
+      if(ice && age>=stroke.duration && age-stroke.duration<.12){
+        const pop=(age-stroke.duration)/.12
+        for(const offset of [-.96,-.4,.4,.96]){
+          local(Math.cos(stroke.angle)*stroke.reach,Math.sin(stroke.angle)*stroke.reach,stroke.angle+offset,()=>{
+            path([6+pop*9,0,18+pop*3,0],3,accent)
+          })
+        }
+      }
+      if(ice && shot.actor){
+        const [handX,handY]=releasePoint('ice',shot,age)
+        const a=x+Math.cos(stroke.angle)*stroke.reach-handX
+        const b=y+Math.sin(stroke.angle)*stroke.reach-handY
+        direction=Math.atan2(b,a)
+        c.translate(handX-x,handY-y)
+        tip=8+Math.hypot(a,b)*progress
+        c.globalAlpha*=Math.min(1,progress*5)
+      }
+      const grip=ice?3:4+progress*10
       const after=age-stroke.duration
-      local(0,0,stroke.angle,()=>{
+      local(0,0,direction,()=>{
         // Speed lines stay parallel to the actual hit strip.
         if(progress>.22)for(const sign of [-1,1]){
           const y=sign*(stroke.finish?13:10)
@@ -229,9 +245,6 @@ function draw(c,[kind,color],from,to,age,shot) {
           }
           path([neck,0,neck+3,-5,tip-2,0,neck,0],2,white)
           path([neck+3,6,tip-5,1],2,'#2391ff')
-          box(grip-10,-6,21,12,gilded?gold:white)
-          box(grip+2,-4,6,8,color,null)
-          box(grip-6,-2,4,4,ink,null)
         }else{
           // The same phone as the desk icon, mounted on a telescoping selfie stick.
           box(grip-10,-5,19,10,'#47466e')
@@ -244,7 +257,7 @@ function draw(c,[kind,color],from,to,age,shot) {
           box(tip-5,-14,7,7,'#ff526e')
           box(tip-2,-12,1,3,white,null)
         }
-        if(after>=0 && after<.13){
+        if(!ice && after>=0 && after<.13){
           const spread=after*65
           for(const angle of [-1,-.48,.48,1])local(stroke.reach,0,angle,()=>{
             path([4+spread,0,(stroke.finish?20:14)+spread,0],3,accent)
@@ -268,85 +281,91 @@ function draw(c,[kind,color],from,to,age,shot) {
       if(t>.3)bubble(px,py-19*lift-6*tail,max?'!!':'收到')
       break
     case 'keyboard': {
-      const swing = Math.min(1,t*t*1.3)*(1-.76*tail)
-      local(0,0,angle-(1-swing)*1.15,()=>{
-        const tip=22+(reach-22)*swing
-        path([10,0,tip-15,0],10,ink)
-        path([10,0,tip-15,0],6,'#ffc790')
-        if(t<1)arc(0,0,tip,-.7,-.23,gilded?'#67faff':color,4)
-        if(max && tail<.32){
-          arc(0,0,tip,-1.05,-.1,'#ff602e',6)
-          arc(0,0,tip-4,-.88,0,'#ffd931',3)
-          for(const side of [-1,1])path([tip-9,side*21,tip-32,side*26,tip-18,side*13,tip-44,side*10],3,'#ffb935')
+      // One keyboard stays in both hands. The pressure wave and loose
+      // keycaps carry the impact instead of stretching an arm across a desk.
+      const swing=Math.max(0,Math.min(1,(age-.11)/.14))
+      if(age<.32 && swing>0)local(0,0,angle,()=>{
+        const d=reach*swing
+        const r=13+10*swing
+        const glow=gilded?'#5aeaf5':color
+        c.globalAlpha*=Math.min(1,swing*3,(.32-age)/.08)
+        for(const offset of [-7,0,7]){
+          path([Math.max(5,d*.44),offset,d-3,offset*.9],2,offset?glow:white)
         }
-        local(tip-8,0,0,()=>{
-          box(-11,-23,21,46,gilded?'#331764':'#65517a',gilded?gold:ink)
-          for(let i=0;i<18;i++)
-            box(-8+i%3*5.8,-20+Math.floor(i/3)*6,4,4,i===2?'#ff5042':gilded?(i%2?'#ff83dc':'#7dffff'):white,null)
-          box(-7,16,14,4,white,null)
-        })
+        arc(d-r,0,r,-1.07,1.07,glow,6)
+        arc(d-r,0,r+1,-.85,.85,white,2)
+        if(max)arc(d-r,0,r+6,-1.2,1.2,'#ff5a32',3)
       })
-      if(tail>0 && tail<.65)for(let k=0;k<3;k++)local(dx,dy,angle+k*1.7,()=>{
-        box(12+tail*38,-5,8,8,white)
-        word('ASDF'[k],16+tail*38,0,ink,7)
+      if(tail>0 && tail<.86)for(let k=0;k<(max?5:3);k++)local(dx,dy,angle+k*2.2,()=>{
+        local(12+tail*28,0,k+tail*4,()=>{
+          box(-5,-5,10,10,k===0?color:white)
+          word('ASDFG'[k],0,1,ink,8)
+        })
       })
       break
     }
     case 'bank': {
-      const f=t*t*(3-2*t)
-      const x=dx*f,y=dy*f-20*lift
-      if(max && t<1)for(let j=1;j<=2;j++){
-        const k=Math.max(0,f-.115*j)
-        local(dx*k,dy*k-20*lift-j*3,t*tau*1.7-j*.48,()=>{
-          c.globalAlpha*=.64/j
-          box(-15,-9,30,18,'#9c6bff',gold)
-          box(-12,-6,24,3,white,null)
-        })
+      if(age<.1||age>.36)break
+      const flight=Math.min(1,(age-.1)/.15)
+      const f=flight*flight*(3-2*flight)
+      const x=dx*f,y=dy*f-16*Math.sin(Math.PI*f)
+      const angle=flight*tau*1.12+tail*.7
+      const size=(.54+.36*f)*Math.min(1,(.36-age)/.11)
+      if(f<1){
+        path([x*.54,y*.54-9,x,y],3,'#dcbaff')
+        if(max)for(const offset of [-8,8])path([x*.74,y*.74+offset,x,y],2,gold)
       }
-      if(t<1)path([dx*f*.45,dy*f*.45-13*lift,x,y],4,'#dcbeff')
-      local(x,y,t*tau*1.7+tail*.7,()=>{
-        box(-17,-10,34,20,gilded?'#33144f':'#5338a9',gilded?gold:ink)
-        box(-15,-8,30,3,gilded?gold:'#a798ff',null)
-        box(-13,-2,8,6,'#ffdf7c',null)
-        for(let j=0;j<4;j++)box(j*6-13,6,4,1,white,null)
-        box(5,-2,8,4,'#55f5ff',null)
+      local(x,y,angle,()=>{
+        c.scale(size,size)
+        box(-15,-9,30,18,gilded?'#392265':'#754eae',gilded?gold:ink)
+        box(-14,-6,28,3,gilded?gold:'#c7adff',null)
+        box(-11,0,7,5,gold,null)
+        box(0,0,10,2,'#72eeff',null)
+        box(2,4,6,1,'#72eeff',null)
       })
       break
     }
-    case 'stamp':
-      if(max&&t>.75){
+    case 'stamp': {
+      // A red seal lands where the stamper comes down.
+      if(age<.17)break
+      const down=Math.min(1,(age-.17)/.08)
+      local(dx,dy+6-14*(1-down),-.17,()=>{
+        c.globalAlpha*=down
+        const scale=1+(1-down)*.5
+        c.scale(scale,scale)
+        box(-19,-10,38,20,gilded?'#fff3c0':white,'#be2948')
+        word('已阅',0,0,'#be2948',14)
+      })
+      if(max&&t>.8){
         arc(dx,dy,14+tail*33,0,tau,'#ff5835',4)
         arc(dx,dy,19+tail*33,0,tau,gold,2)
       }
-      local(px,py-33*lift-13*tail,-.45*lift,()=>{
-        box(-6,-21,12,15,color)
-        box(-10,-24,20,7,gilded?gold:color)
-        box(-17,-10,34,12,gilded?'#ff2465':color,gilded?gold:ink)
-        box(-19,0,38,5,ink)
-      })
-      if(t>.8)local(dx,dy+6,-.18,()=>{
-        box(-18,-10,36,21,white,'#bd2947')
-        word('已阅',0,1,'#bd2947')
-      })
       break
-    case 'check':
-      local(px,py-18*lift,.2*lift,()=>{
-        box(-14,-17,28,34,max?'#ffef9a':white)
-        box(-8,-20,16,6,color)
-        const points=[-10,0,-2,9,16,-10]
-        path(points,8,ink)
-        path(points,4,color)
+    }
+    case 'check': {
+      const p=Math.max(0,Math.min(1,(age-.1)/.15))
+      if(!p)break
+      // Write a tick right on the file, short stroke first, then the upstroke.
+      const points=p<.35?[-14,0,-14+10*p/.35,11*p/.35]:
+        [-14,0,-4,11,-4+23*(p-.35)/.65,11-28*(p-.35)/.65]
+      local(dx,dy,0,()=>{
+        c.lineCap='round'
+        c.lineJoin='round'
+        path(points,9,ink)
+        path(points,6,'#17d18a')
+        path(points,2,white)
+        if(max)for(const side of [-1,1])spark(side*22,-4,5)
       })
-      if(max)for(const side of [-1,1]){
-        const off=side*(22+tail*12)
-        path([px+off-4,py,px+off,py+5,px+off+7,py-7],3,'#26b785')
-      }
-      if(t>.85)arc(dx,dy,21+tail*29,0,tau,color,3)
+      if(t>.85)arc(dx,dy,18+tail*21,0,tau,color,2.4)
       break
+    }
     case 'coin':
       for(let i=2;i>=0;i--){
-        const f=Math.max(0,u-i*.13)
+        const f=Math.min(1,(age-.095-i*.036)/.155)
+        if(f<0||age>.36+i*.036)continue
         local(dx*f,dy*f-28*Math.sin(f*Math.PI),lift*.45,()=>{
+          const scale=(.56+.24*f)*Math.min(1,(.36+i*.036-age)/.09)
+          c.scale(scale,scale)
           if(max){
             arc(0,0,15,0,tau,'#ffad32',2.5)
             spark(11,-10,6)
@@ -358,22 +377,23 @@ function draw(c,[kind,color],from,to,age,shot) {
       }
       break
     case 'baton': {
-      const phase=age/.56
-      const radius=32+(shot.radius-32)*Math.sin(phase*Math.PI)
-      local(0,0,angle+(phase-.45)*tau*1.45,()=>{
-        if(max){
-          arc(0,0,radius,1.2,3.14,'#248aff',6)
-          arc(0,0,radius-6,1.8,3.14,'#aefbff',3)
-          spark(-radius,0,7,'#93eeff')
-          spark(radius,0,7,'#ff354e')
-        }
-        arc(0,0,radius,-2,0,max?'#ff354e':color,6)
-        arc(0,0,radius-7,-1.25,0,white,2)
-        arc(0,0,radius-15,-2.3,-1.1,'#f3b8ff',3)
-        path([14,0,radius,0],10,ink)
-        path([22,-1,radius,-1],4,max?'#76d9ff':'#687193')
-        box(24,-6,5,12,'#ffc455')
-        path([radius-8,-2,radius-2,-2],2,white)
+      const phase=age/Math.min(spinDuration,shot.motion?.interval??spinDuration)
+      if(phase>=1)break
+      const radius=24+(shot.radius-24)*Math.sin(phase*Math.PI)
+      const side=Math.cos(shot.motion?.angle??angle)<-.08?-1:1
+      c.scale(side,1)
+      c.globalAlpha*=Math.min(1,phase*7)
+      local(0,0,spinAngle(phase*spinDuration)-Math.PI,()=>{
+        for(const sign of [1,-1])local(0,0,sign===1?0:Math.PI,()=>{
+          const base=sign===1?'#ff485d':'#34abff'
+          arc(0,0,radius,-1.85,0,base,max?8:5)
+          arc(0,0,radius-2,-1.1,0,white,2)
+          arc(0,0,radius-10,-2.07,-.83,base,2)
+          if(max){
+            spark(radius,0,7,base)
+            arc(0,0,radius-16,-.9,.1,gold,3)
+          }
+        })
       })
       break
     }

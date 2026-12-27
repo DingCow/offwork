@@ -1,28 +1,10 @@
 import { spinAngle, spinDuration } from "./whirl.js"
 import {extension} from "./targeting.js"
-// All coordinates are on a 32px sprite grid. Limbs and props have their own
-// pivots, so the attack can animate without moving the touch target.
-const wardrobe = {
-  刘丁牧:['keys','#292239','#f49442','tuft','keyboard'],
-  刘博闻:['credit','#432840','#7053ce','specs','bank'],
-  张文庆:['redstamp','#723248','#df504b','specs','stamp'],
-  黄智恒:['frost','#394b87','#309fdf','swept','ice'],
-  黄可可:['ok','#4f3454','#28ae84','bun','check'],
-  刘琳:['cash','#904534','#ffad33','pony','cash'],
-  赖宏:['spin','#30233f','#494989','cap','baton']
-}
-const ink='#261d3d', milk='#fff4df', skin='#ffcd98'
+import {worker} from './portraits.js'
+import {animateWorker} from './poses.js'
+const ink='#261d3d', milk='#fff4df'
 const rect=(x,y,w,h,fill=ink)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`
 const path=(d,fill,stroke=ink)=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="1.4"/>`
-const props = {
-  keyboard:rect(4,21,25,8)+rect(5,22,23,6,'#635886')+Array.from({length:12},(_,i)=>rect(6+i%6*3.6,23+Math.floor(i/6)*2.4,2,1.6,milk)).join(''),
-  bank:rect(17,19,14,9)+rect(18,20,12,7,'#6f70dc')+rect(18,21,12,2,ink)+rect(19,24,4,2,'#ffce4c'),
-  stamp:rect(22,17,6,6)+rect(18,22,13,6)+rect(19,23,11,3,'#ff4f4f'),
-  ice:rect(21,16,7,13)+rect(22,17,5,11,milk)+rect(23,18,3,4,'#45d5ff')+rect(24,24,2,2),
-  check:rect(18,16,12,13)+rect(19,17,10,11,milk)+path('M20 22l3 3 5-6','none','#28b989'),
-  cash:rect(18,18,12,11)+rect(19,19,10,9,'#fe494a')+rect(22,21,4,4,'#ffda42'),
-  baton:path('M19 25L28 9l3 2-9 16z','#536080')+rect(20,22,5,2,'#ffdf64')
-}
 // Objects stay recognisable in a 36px desk, even without the colour tint.
 const items = {
   蹲坑: path('M4 5h9v12h15v4h-2v3h-5v4h2v2H10v-3h2v-4H9v-4H4z','#fffdf4')
@@ -41,7 +23,7 @@ const items = {
     +path('M14 15l4-3m-1 6 4-3','none',milk)
     +rect(3,6,7,2)+rect(2,9,4,1)
 }
-const goldMetal='#ffcd39',steel='#b5ecff'
+const goldMetal='#ffcd39'
 const glint=(x,y)=>path(`M${x} ${y-3}l1 2 2 1-2 1-1 2-1-2-2-1 2-1z`,milk,'none')
 const bolt=path('M17 6H23L17 14H22L11 26L14 17H9Z','#fff678')
 const wing=path('M11 17L0 10V17H3V20H6V23H12Z',milk)+rect(2,14,4,2,'#95d9ff')
@@ -73,86 +55,18 @@ const upgradedItems={
       .replace('#ffbc67','#fa573d').replace('#fff4df','#fff7dc')+wing+glint(24,12)
   ]
 }
-const specialProps={
-  keyboard:props.keyboard.replace('#635886','#312968').replaceAll(milk,'#7afffc')
-    +rect(5,28,23,2,goldMetal)+rect(18,24,7,2,'#ff5895'),
-  bank:props.bank.replace('#6f70dc','#26204e')+rect(17,19,14,2,goldMetal)+rect(20,25,8,2,'#ffdb63'),
-  stamp:props.stamp.replace('#ff4f4f','#ff2675')+rect(18,22,13,2,goldMetal)+rect(22,17,6,3,goldMetal),
-  ice:props.ice+path('M24 8L29 14L25 20H22L19 15Z','#3dd6fa')+rect(23,12,2,5,milk),
-  check:props.check.replace(milk,'#fff18e')+path('M18 22L22 26L32 15','none','#048551'),
-  cash:props.cash+rect(22,16,7,7,goldMetal)+rect(24,17,2,4,milk),
-  baton:props.baton.replace('#536080','#31b8ff')+rect(26,8,5,4,'#ff4a56')+rect(20,21,6,2,goldMetal)
-}
-function uniform(prop,level,gold,shirt){
-  const max=level===(gold?5:3)
-  const trim=gold?goldMetal:steel
-  const ribbon=path('M10 18L0 22L4 24L1 30L12 27L15 19Z',gold?'#ed3f44':shirt)
-  const shoulders=path('M6 20H13V23H7V25H5Z M22 19H27V23H22Z',trim)
-  const streak=rect(8,6,7,2,trim)+rect(6,8,4,2,trim)
-  const headset=gold?
-    path('M2 9H10V18H7V21H3V18H1V11Z',milk)+rect(3,11,5,6,'#20daff')+rect(3,12,2,2,milk)+rect(8,17,6,2):
-    path('M4 17V9H6V6H9V15H11V19H6V17Z',trim)+rect(5,12,4,5,shirt)+rect(8,17,6,2)
-  const heroMarks={
-    keyboard:path('M4 9H27V12H7L1 15L3 11Z','#ff553a')+rect(14,9,5,3,goldMetal),
-    bank:path('M9 12H26V16H24V18H19V15H17V18H12V16H9Z','#332051')+rect(12,13,3,2,'#69e7ff')+rect(20,13,3,2,'#69e7ff'),
-    stamp:path('M5 9L1 6V1L8 4L15 1V7L11 9Z','#f04b55')+rect(6,4,4,4,goldMetal),
-    ice:path('M4 10L5 5L10 7L13 3L17 6L22 4L22 9Z','#6cf4ff')+rect(10,6,9,2,milk),
-    check:path('M5 9L1 6V2L8 5L13 1V7L9 9Z','#ff5580')+rect(6,4,3,4,milk),
-    cash:path('M6 10L4 6L9 1L14 6L12 10Z',goldMetal)+rect(8,4,2,4,milk),
-    baton:path('M13 5H22V9L18 12L13 9Z',goldMetal)+rect(16,6,3,3,'#ff4d3d')+rect(8,9,5,2,trim)
-  }
-  const silverVisor=path('M5 7H26V11H10L5 14Z','#4f83cd')+rect(10,8,10,2,steel)
-  const crest=gold?heroMarks[prop]+(max?crown:''):max?(['cash','baton','check'].includes(prop)?heroMarks[prop]:silverVisor):''
-  const plume=path('M2 11L0 0L9 5L12 0L16 5L28 0L25 10Z',shirt)+rect(5,6,3,3,'#fff2ae')
-  const flare=path('M10 19L0 15L3 23H0L7 27L12 24Z M21 19L32 15L29 23H32L25 27L20 24Z',goldMetal)
-
-  const cape=gold?path('M10 16L2 20V31L9 28L15 31L24 25L21 17Z',shirt)+rect(4,22,3,6,goldMetal):''
-  return {
-    back:cape+(level===4||max?(gold?flare:wings):'')+((gold||level>=2)?ribbon:''),
-    jacket:gold||level>=2?shoulders+rect(11,20,9,2,trim):'',
-    head:(gold&&level>=3?plume:'')+(level>=2?headset:'')+(gold&&level>=4?streak:'')+crest,
-    tool:gold||(max&&['cash','baton','check'].includes(prop))?specialProps[prop]:props[prop],
-    shine:max?glint(2,10)+glint(29,7)+glint(6,27):''
-  }
-}
-
 export function sprite(name,level=1,gold=false) {
   if(items[name]){
     const art=level===1?items[name]:upgradedItems[name][level-2]
     return `<svg class="item-icon" data-level="${level}" aria-hidden="true" viewBox="0 0 32 33" shape-rendering="crispEdges">${art}</svg>`
   }
-  const [pose,baseHair,shirt,style,prop] = wardrobe[name]
-  const hair=gold?{keyboard:'#cb3826',bank:'#843ed2',stamp:'#ab1850',ice:'#1675db',check:'#703567'}[prop]??baseHair:baseHair
-  const kit=uniform(prop,level,gold,shirt)
-  const glasses=style==='specs'
-  const cap=style==='cap'
-  const tie=prop==='mug'||prop==='keyboard'||glasses
-  const extra=style==='bun'?path('M7 8V3h3V1h6v2h2v5z',hair):
-    style==='pony'?path('M8 6H3v4H1v11h5v-3h4z',hair):
-    style==='tuft'?path('M10 6V1l5 3 4-3v6z',hair):''
-  return `<svg class="worker ${pose}" data-level="${level}" aria-hidden="true" viewBox="0 0 32 33" shape-rendering="crispEdges">
-    <ellipse cx="16" cy="30.5" rx="13" ry="2" fill="#532a5055"/>
-    ${kit.back}<g class="feet">${rect(9,27,6,5)+rect(18,27,6,5)}</g>
-    <g class="torso">
-    ${path('M7 28v-7h3v-3h12v3h3v7z',shirt)+rect(10,21,3,5,'#ffffff66')}
-    ${tie?path('M12 20h8l-3 3 1 4h-4l1-4z',milk):rect(13,22,5,2,milk)}
-    ${kit.jacket}<g class="face">
-    ${extra}
-    ${path('M6 16V8h2V5h4V4h9v2h3v2h2v10h-3v2H10v-2H7v-2z',skin)}
-    ${path('M6 15H4V8h2V5h4V3h12v2h3v2h2v6h-3v-3h-4V8l-6 4v-2l-5 3v3H6z',hair)}
-    ${rect(9,16,3,2,'#ff8b7d')+rect(22,16,3,2,'#ff8b7d')}
-    <g class="eyes">${rect(12,13,2,3)+rect(20,13,2,3)+rect(16,17,3,1)}</g>
-    ${glasses?path('M10 12h6v5h-6zm8 0h6v5h-6zm-2 2h2','none'):''}
-    ${cap?path('M5 10V6h3V4h3V2h10v2h3v4h6v3H14V9z',shirt)+rect(15,5,4,2,milk):''}
-    ${kit.head}</g>
-    <g class="hand">${kit.tool+rect(17,24,5,5)+rect(18,25,3,3,skin)}</g>
-    </g>${kit.shine}
-  </svg>`
+  return worker(name,level,gold)
 }
 
 export function animateCard(node, motion, time, reduced) {
   const actor=node.querySelector('.worker,.item-icon')
   if(!actor)return
+  if(actor.classList.contains('worker'))return animateWorker(actor,motion,time,reduced)
   if(!reduced && motion?.spin && time-motion.t<spinDuration){
     actor.style.animation='none'
     actor.style.transformOrigin='center'

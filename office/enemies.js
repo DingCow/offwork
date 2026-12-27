@@ -4,6 +4,9 @@ export const enemies = [
   {name:'文件怪', cost:2},
   {name:'主管', cost:12}
 ]
+// A single close pair lets the first throw catch two files.
+const openingTimes = [0,3.1,4,8,11.8,15.2]
+
 // With no pre-dealt units, pay out more of the same 234 favour early.
 // The two starting draws have to handle the first files on their own.
 export const waves = [
@@ -27,6 +30,7 @@ export const waves = [
   // In the final stretch files arrive in small runs. The gap after
   // each run gives the same number of enemies and the same payout.
   at(index) {
+    if(i===0)return openingTimes[index]
     const rush=Math.max(0,i-9)*.025
     return (index-(index%6)*rush)*19/count
   }
