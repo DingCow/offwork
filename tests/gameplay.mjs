@@ -6,7 +6,7 @@ import { waves } from '../office/enemies.js'
 import { recordHit } from '../office/feedback.js'
 import { award } from '../office/inspect.js'
 import { sprite } from '../office/crew.js'
-import { copyMultiplier, secondaryPower, stampDamage } from '../office/targeting.js'
+import { copyMultiplier, secondaryPower, stampDamage, secondStampScale } from '../office/targeting.js'
 import { recruitRules, rollLetter, pickLetter } from '../office/recruit.js'
 import { completeName, matchNames, missingLetters, nameMarkup, namePatterns } from '../office/names.js'
 
@@ -22,9 +22,23 @@ test('the whole pitch is a valid drag target and the path is never the recycle b
   assert.ok(Number.isNaN(deskAt(-40,0)))
 })
 
+test('the opening through the first supervisor keeps its original pace and rewards',()=>{
+  assert.deepEqual(waves.slice(0,5).map(w=>[w.count,w.hp,w.speed,w.budget,w.bossHP??0]),[
+    [6,80,56,12,0], [9,124,60,12,0], [11,174,64,12,0],
+    [14,208,67,12,0], [16,222,70,12,1180]
+  ])
+  assert.equal(waves[4].bossSpeed,40)
+  for(const [i,w] of waves.slice(0,5).entries()){
+    for(let j=0;j<w.count;j++)assert.equal(w.at(j),(j-j%5*(i*.04))*19/w.count)
+  }
+})
+
 test('each wave increases the pressure without increasing total favour',()=>{
   assert.equal(waves.length,15)
-  assert.equal(waves.reduce((sum,w)=>sum+w.count,0),346)
+  const totals=key=>[0,5,10].map(start=>
+    waves.slice(start,start+5).reduce((sum,w)=>sum+w[key],0))
+  assert.deepEqual(totals('count'),[56,124,180])
+  assert.deepEqual(totals('budget'),[60,75,99])
   assert.equal(waves.reduce((sum,w)=>sum+w.budget,0),234)
   const bosses=waves.filter(w=>w.boss)
   assert.deepEqual(bosses.map(w=>waves.indexOf(w)+1),[5,10,15])
@@ -179,5 +193,7 @@ test('a solo stamp gets no copy bonus and a real teammate still boosts the copy'
     assert.equal(copyMultiplier(i+1,1),i<2?1:1.25)
   }
   assert.equal(copyMultiplier(5,2),1.25)
-  assert.ok(2*stampDamage.at(-1)<waves[10].hp/3)
+  const doubleStamp=stampDamage.at(-1)*(1+secondStampScale)
+  assert.ok(doubleStamp>stampDamage.at(-1) && doubleStamp<2*stampDamage.at(-1))
+  assert.ok(doubleStamp*copyMultiplier(5,1)<waves[10].hp/3)
 })

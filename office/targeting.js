@@ -16,8 +16,15 @@ export const profiles = {
   刘琳: attack('priority', 218, 34, .8)
 }
 
-// The last level lands two stamps. Keep both strikes, including on a copy.
+// The level-five follow-up also fires on every copy and perk repeat.
 export const stampDamage = [48, 62, 72, 78, 84]
+export const secondStampScale = .7
+
+// Keep the roster description and the two combat multipliers in sync.
+export const goldenPair = {
+  cooldownReduction: 5,
+  frozenAttackSpeed: 10
+}
 
 // 刘博闻 can still stamp when alone. The bonus is for copying a teammate.
 export function copyMultiplier(level, teammateCount) {
