@@ -16,10 +16,18 @@ export const profiles = {
   刘琳: attack('priority', 218, 34, .8)
 }
 
-// 赖宏 still reaches every file in his circle. Beyond the primary hit and
-// three full-strength neighbours, spread the extra hits across the crowd.
+// The last level lands two stamps. Keep both strikes, including on a copy.
+export const stampDamage = [48, 62, 72, 78, 84]
+
+// 刘博闻 can still stamp when alone. The bonus is for copying a teammate.
+export function copyMultiplier(level, teammateCount) {
+  return level >= 3 && teammateCount > 0 ? 1.25 : 1
+}
+
+// Both spins keep the primary hit at full power. The remaining files
+// share three hits, with a floor so the whole circle stays useful.
 export function secondaryPower(name, power, targets) {
-  if (name !== '赖宏' || targets <= 4) return power
+  if (targets <= 4 || profiles[name]?.style !== 'spin') return power
   return power * Math.max(.4, 3 / (targets - 1))
 }
 

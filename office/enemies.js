@@ -1,34 +1,36 @@
-// Each row is [files, durability, favour for clearing all files, supervisor HP].
-// Rewards belong to the originating wave, even if it overlaps the next one.
 export const enemies = [
   {name:'文件怪', cost:2},
   {name:'主管', cost:12}
 ]
-// Three five-wave stretches. Keep the same 234 favour while increasing the
-// number of files, their durability and their pace after both rewards.
+
+// [files, durability, speed, favour for clearing all files, supervisor HP]
+// Each file pays from its original wave's budget even when waves overlap.
+// Faster, more widely spaced files spend less time together at the entrance.
 export const waves = [
-  [ 6,  80, 12],
-  [ 9, 120, 12],
-  [11, 165, 12],
-  [14, 196, 12],
-  [16, 218, 12, 1180],
-  [21, 265, 13],
-  [24, 310, 14],
-  [27, 350, 15],
-  [29, 398, 16],
-  [31, 432, 17, 3300],
-  [35, 505, 18],
-  [38, 566, 19],
-  [41, 635, 20],
-  [45, 700, 21],
-  [48, 755, 21, 6300]
-].map(([count,hp,budget,bossHP],i)=>({
-  count, hp, budget, speed:56+i*3,
-  boss:bossHP ? 1 : undefined, bossHP, bossSpeed:40+Math.floor(i/5)*3,
-  // Groups of five tighten up gradually. A gap after each run leaves
-  // room to see individual files and react before the next rush.
+  [ 6,  80,  56, 12],
+  [ 9, 124,  60, 12],
+  [11, 174,  64, 12],
+  [14, 208,  67, 12],
+  [16, 222,  70, 12, 1180],
+
+  [19, 292,  73, 13],
+  [22, 335,  76, 14],
+  [24, 375,  79, 15],
+  [26, 415,  82, 16],
+  [27, 425,  85, 17, 3440],
+
+  [31, 590,  89, 18],
+  [33, 695,  93, 19],
+  [35, 775,  97, 20],
+  [36, 810, 100, 21],
+  [37, 840, 103, 21, 6600]
+].map(([count,hp,speed,budget,bossHP],i)=>({
+  count, hp, speed, budget,
+  boss:bossHP ? 1 : undefined, bossHP, bossSpeed:40+Math.floor(i/5)*5,
+  // After the second reward, shorten the pause between groups of five
+  // so the faster files stay separated even as the arrival rate rises.
   at(index) {
-    const rush=Math.min(.2,i*.04)
+    const rush=i<10 ? Math.min(.16,i*.04) : .16-(i-10)*.02
     return (index-index%5*rush)*19/count
   }
 }))

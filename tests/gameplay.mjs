@@ -6,7 +6,7 @@ import { waves } from '../office/enemies.js'
 import { recordHit } from '../office/feedback.js'
 import { award } from '../office/inspect.js'
 import { sprite } from '../office/crew.js'
-import { secondaryPower } from '../office/targeting.js'
+import { copyMultiplier, secondaryPower, stampDamage } from '../office/targeting.js'
 import { recruitRules, rollLetter, pickLetter } from '../office/recruit.js'
 import { completeName, matchNames, missingLetters, nameMarkup, namePatterns } from '../office/names.js'
 
@@ -24,7 +24,7 @@ test('the whole pitch is a valid drag target and the path is never the recycle b
 
 test('each wave increases the pressure without increasing total favour',()=>{
   assert.equal(waves.length,15)
-  assert.equal(waves.reduce((sum,w)=>sum+w.count,0),395)
+  assert.equal(waves.reduce((sum,w)=>sum+w.count,0),346)
   assert.equal(waves.reduce((sum,w)=>sum+w.budget,0),234)
   const bosses=waves.filter(w=>w.boss)
   assert.deepEqual(bosses.map(w=>waves.indexOf(w)+1),[5,10,15])
@@ -41,6 +41,22 @@ test('each wave increases the pressure without increasing total favour',()=>{
     assert.equal(times[5],5*19/w.count)
     if(i>=5 && w.boss){
       assert.ok(w.bossHP>waves[i-5].bossHP && w.bossSpeed>waves[i-5].bossSpeed)
+    }
+  }
+})
+
+test('late waves leave room between files and build pressure before the last boss',()=>{
+  const workload=w=>w.count*w.hp+(w.bossHP??0)
+  for(let i=5;i<waves.length;i++){
+    const w=waves[i], previous=waves[i-1]
+    // Include supervisor HP when checking for a dip or spike after a reward.
+    const growth=workload(w)/workload(previous)
+    assert.ok(growth>1 && growth<=1.4,`wave ${i+1} workload grew by ${growth}`)
+    // The first file enters on tick 1. Round the others to the next 50 ms tick.
+    const ticks=Array.from({length:w.count},(_,j)=>Math.max(1,Math.ceil(w.at(j)*20)))
+    for(let k=1;k<ticks.length;k++){
+      const spacing=(ticks[k]-ticks[k-1])*w.speed/20
+      assert.ok(spacing>=.8*pitch,`wave ${i+1}, file ${k+1} spacing ${spacing}`)
     }
   }
 })
@@ -145,11 +161,23 @@ test('promoting from either end preserves the locked tiles and refuses a blocked
   }
 })
 
-test('the baton only spreads secondary damage in a crowd, leaving other attacks alone',()=>{
-  assert.equal(secondaryPower('赖宏',30,1),30)
-  assert.equal(secondaryPower('赖宏',30,4),30)
-  assert.equal(secondaryPower('赖宏',30,7),15)
-  assert.equal(secondaryPower('赖宏',30,12),12)
-  assert.equal(secondaryPower('闲逛',30,12),30)
+test('both spins spread secondary damage in a crowd, leaving other attacks alone',()=>{
+  for(const unit of ['赖宏','闲逛']){
+    assert.equal(secondaryPower(unit,30,1),30)
+    assert.equal(secondaryPower(unit,30,4),30)
+    assert.equal(secondaryPower(unit,30,7),15)
+    assert.equal(secondaryPower(unit,30,12),12)
+  }
   assert.equal(secondaryPower('黄可可',30,12),30)
+})
+
+test('a solo stamp gets no copy bonus and a real teammate still boosts the copy',()=>{
+  assert.equal(stampDamage.length,5)
+  for(const [i,power] of stampDamage.entries()){
+    if(i)assert.ok(power>stampDamage[i-1])
+    assert.equal(copyMultiplier(i+1,0),1)
+    assert.equal(copyMultiplier(i+1,1),i<2?1:1.25)
+  }
+  assert.equal(copyMultiplier(5,2),1.25)
+  assert.ok(2*stampDamage.at(-1)<waves[10].hp/3)
 })
