@@ -1,3 +1,5 @@
+import {paintImitation, showBorrowedFace} from "./office/supervisorArt.js";
+import {enterOffice, supervise, inRange} from "./office/supervisor.js";
 import {silverCap, goldCap, xpSteps, levelFor, levelFill, popUpgrade} from "./office/ranks.js";
 import {profiles as Je, thrust, secondaryPower, stampDamage, secondStampScale, copyMultiplier, goldenPair} from "./office/targeting.js";
 import {enemies as Rt, waves as gt, enemySprite, settleWave} from "./office/enemies.js";
@@ -268,9 +270,10 @@ spawn(k){
   const job={id:++this.uid,k,origin:this.wave,boss:k===1?{wave:this.wave}:undefined,
     d:0,pt:zt(0),hp,max:hp,speed,slow:0,reserved:0,struck:-1,helpers:0}
   this.jobs.push(job)
-  if(job.boss)this.enemies.join(job)
+  if(job.boss){this.enemies.join(job);enterOffice(this,job)}
+  return job
 }
-hit(t,s,i,n,o="#72fce1",a=!1,r=!1,c,l=0){if(t.hp<=t.reserved)return;const f=Math.min(t.hp-t.reserved,s*(1+this.gold.vulnerability)),v=[],d=this.gold.frozenBy;if(d>=0&&f>s&&v.push([d,f-s]),c!==void 0&&l>0){const z=Math.min(s,f)-s/(1+l);z>0&&v.push([c,z])}this.gold.mark(t,c),t.reserved+=f;const u=a?"skill":mt(i)?.style??"priority",E={secondary:r,bonus:v.length?v:void 0,target:t,amount:f,name:i,from:n,color:o,t:this.time,style:u};if(!a&&!r)this.launchCue=i;return this.shots.push(E),E}resolveShots(){const t=[];for(const i of this.shots){const n=i.target;if(this.time-i.t<(i.duration??Ls)-1e-4){t.push(i);continue}if(n.d>=Lt||n.hp<=0)continue;n.reserved=Math.max(0,n.reserved-i.amount);if(i.amount>n.hp){let a=i.amount-n.hp;i.amount=n.hp,i.bonus=i.bonus?.map(([r,c])=>{const l=Math.min(a,c);return a-=l,[r,c-l]})}this.log.landed(i),this.stats[i.name]=(this.stats[i.name]||0)+i.amount,n.hp=Math.max(0,n.hp-i.amount),n.hp<1e-5?(n.hp=0,this.log.row(i.name).kills++,n.killer=w.indexOf(i.name),this.credit(i.name)):w.includes(i.name)&&this.gold.mark(n,w.indexOf(i.name)),n.struck=this.time,i.onImpact?.(),i.effect==="slow"&&(n.slow=Math.max(n.slow,this.time+1.5),this.effects.push({from:i.from,to:n.pt,label:"slow",color:i.color,t:this.time})),i.effect&&this.build.hits[i.effect]++,(!this.impactCue||!n.hp)&&(this.impactCue={name:i.name,done:!n.hp});recordHit(this.effects,i,this.time)
+hit(t,s,i,n,o="#72fce1",a=!1,r=!1,c,l=0){if(t.hp<=t.reserved)return;const f=Math.min(t.hp-t.reserved,s*(1+this.gold.vulnerability)),v=[],d=this.gold.frozenBy;if(d>=0&&f>s&&v.push([d,f-s]),c!==void 0&&l>0){const z=Math.min(s,f)-s/(1+l);z>0&&v.push([c,z])}this.gold.mark(t,c),t.reserved+=f;const u=a?"skill":mt(i)?.style??"priority",E={secondary:r,bonus:v.length?v:void 0,target:t,amount:f,name:i,from:n,color:o,t:this.time,style:u};if(!a&&!r)this.launchCue=i;return this.shots.push(E),E}resolveShots(){const t=[];for(const i of this.shots){const n=i.target;if(this.time-i.t<(i.duration??Ls)-1e-4){t.push(i);continue}if(n.d>=Lt||n.hp<=0)continue;n.reserved=Math.max(0,n.reserved-i.amount);if(i.amount>n.hp){let a=i.amount-n.hp;i.amount=n.hp,i.bonus=i.bonus?.map(([r,c])=>{const l=Math.min(a,c);return a-=l,[r,c-l]})}if(n.shield)n.shield=Math.max(0,n.shield-i.amount);this.log.landed(i),this.stats[i.name]=(this.stats[i.name]||0)+i.amount,n.hp=Math.max(0,n.hp-i.amount),n.hp<1e-5?(n.hp=0,this.log.row(i.name).kills++,n.killer=w.indexOf(i.name),this.credit(i.name)):w.includes(i.name)&&this.gold.mark(n,w.indexOf(i.name)),n.struck=this.time,i.onImpact?.(),i.effect==="slow"&&(n.slow=Math.max(n.slow,this.time+1.5),this.effects.push({from:i.from,to:n.pt,label:"slow",color:i.color,t:this.time})),i.effect&&this.build.hits[i.effect]++,(!this.impactCue||!n.hp)&&(this.impactCue={name:i.name,done:!n.hp});recordHit(this.effects,i,this.time)
   }
   this.shots=t}skillInterval(t){return(t===2&&this.leaders[t].lv>=4?10:B.cd[t])*(this.active[1]&&(t===3||t===4)?1-goldenPair.cooldownReduction/100:1)*(this.buff[H.Away]?.75:1)}attackStats(t,s=-1,i=t.boost){const n=D.indexOf(t.name),o=this.short.has(zs(t))?mt(t.name):goldStats.get(t.name)??mt(t.name),a=(this.coffee>this.time?1.8:1)*(s>=0&&i>this.time?1.35:1)*(this.active[3]?1.5:1)*(this.active[1]&&this.frozenUntil>this.time?1+goldenPair.frozenAttackSpeed/100:1),r=n>=0?B.level**(t.lv-1)*(1+.3*this.buff[H.Party]):[.9,1.21,1.56,2.04,2.55][t.lv-1];const cap=this.levelLimit(zs(t));return{maxed:t.lv>=cap,gold:cap===goldCap,style:o.style,amount:o.power*r*(s>=0&&i>this.time?1+(t.buffPower??0):1),range:o.range*(1+.25*this.buff[H.Remote]),interval:o.interval/a}}follow(t,s,i,n,o=[]){const a=t.name===D[0],r=t.target.pt;o.push(t.target.id);const c=this.jobs.filter(l=>!o.includes(l.id)&&l.hp>l.reserved&&ft(l.pt,r)<=(a?54:96));a?this.effects.push({from:r,to:r,label:"splash",color:t.color,t:this.time}):c.sort((l,f)=>ft(l.pt,r)-ft(f.pt,r));for(const l of c){const f=s*(a?.5:o.length===1?.55:.3),v=this.hit(l,f,t.name,r,t.color,!1,!0,i,n);if(v&&(v.effect=a?"paper":"bounce",v.duration=a?.1:.15,v.critical=t.critical,!a)){o.length===1&&(v.onImpact=()=>this.follow(v,s,i,n,o));break}}}work(card,seat){
   const hero=zs(card), basic=D.indexOf(card.name), now=this.time
@@ -329,9 +332,14 @@ hit(t,s,i,n,o="#72fce1",a=!1,r=!1,c,l=0){if(t.hp<=t.reserved)return;const f=Math
     }
   }
   card.motion=motion
-  card.wait=now+stats.interval
+  const cast=this.imitation
+  const slowed=cast?.effect===6 && now<cast.until && inRange(origin,cast.at)
+  card.wait=now+stats.interval*(slowed?1.35:1)
 }
-tick(){if(!this.started||this.status!=="run")return;const t=this.time=Math.round((this.time+.05)*20)/20,s=t-this.waveStart,i=gt[this.wave-1];this.spawned<i.count&&s>=i.at(this.spawned)&&(this.spawn(0),this.spawned++),!this.boss&&i.boss!==void 0&&s>=8&&(this.spawn(i.boss),this.boss=!0),this.gold.tick(),this.effects=this.effects.filter(o=>t-o.t<(o.label==="合成"?.32:.52)),this.resolveShots(),this.team.forEach((o,a)=>{const r=this.leaders[o]??this.slots[a];r&&this.work(r,a)}),this.gold.work(),this.gold.frozenBy>=0&&(this.log.hero(this.gold.frozenBy).frozen+=.05);
+tick(){if(!this.started||this.status!=="run")return;const t=this.time=Math.round((this.time+.05)*20)/20,s=t-this.waveStart,i=gt[this.wave-1];this.spawned<i.count&&s>=i.at(this.spawned)&&(this.spawn(0),this.spawned++),!this.boss&&i.boss!==void 0&&s>=8&&(this.spawn(i.boss),this.boss=!0),this.gold.tick(),this.effects=this.effects.filter(o=>t-o.t<(o.label==="合成"?.32:.52)),this.resolveShots();supervise(this);
+  const cast=this.imitation
+  if(!(cast?.effect===3 && t<cast.until)){this.team.forEach((o,a)=>{const r=this.leaders[o]??this.slots[a];r&&this.work(r,a)}),this.gold.work()}
+  this.gold.frozenBy>=0&&(this.log.hero(this.gold.frozenBy).frozen+=.05);
   const active=this.jobs
   this.jobs=[]
   let defeated
@@ -340,11 +348,11 @@ tick(){if(!this.started||this.status!=="run")return;const t=this.time=Math.round
       if(job.boss)defeated=job
       this.enemies.leave(job)
       this.done++
-      this.rewardJob(job)
+      if(!job.extra)this.rewardJob(job)
       this.effects.push({from:job.pt,to:job.pt,t,label:"已办",kind:job.k,bossWave:job.boss?.wave,color:"#95ffcc"})
       continue
     }
-    if(t>=this.frozenUntil && t>=this.stun)job.d+=this.enemies.speed(job)*.05
+    if(t>=this.frozenUntil && t>=this.stun)job.d+=this.enemies.speed(job)*.05*(t<job.rush?1.22:1)
     if(job.reserved>=job.hp)job.d=Math.min(job.d,Lt-.01)
     job.pt=zt(job.d)
     if(job.d>=Lt){
@@ -416,7 +424,7 @@ function wt(e){if(!S.sound||!yt||!e)return;if(shift.play(yt,e))return;const t=yt
     else It()
   }
 }
-function De(){At(),b=void 0,ht(),st.className="",st.innerHTML='<canvas id="scene"></canvas><section class="home"><div class="tools">'+M("music","播放音乐","square music-switch")+M("audio",N(S.sound?"sound":"mute"),"square","游戏音效")+M("settings",N("gear"),"square","设置")+'</div><div class="brand"><div class="kicker">★ OFF DUTY ★</div><h1>今天<span>准点走</span></h1><div class="subtitle"><i>✦</i> 喊上好友，准点下班 <i>✦</i></div></div><div class="menu">'+M("start",N("play")+"开始游戏","mainbtn start")+'<div class="tabs">'+M("album",N("card")+"同事图鉴","tab")+M("history",N("cup")+"历史战绩","tab")+M("help",N("book")+"玩法说明","tab")+'</div></div><div class="badges">'+w.map((e,t)=>'<span class="'+(S.found.includes(t)?"seen":"")+'">'+e+"</span>").join("")+"</div></section>",At=Os($("#scene")),updateMusicButton()}function Gt(){_("设置",M("music-setting","背景音乐　"+(S.music?"开启":"关闭"))+M("sound","游戏音效　"+(S.sound?"开启":"关闭"))+M("reduce","精简特效　"+(S.reduce?"开启":"关闭"))+M("link","复制游戏链接")+"<p><small>V0.9.19 · 单人独立闯关<br>图鉴与最近 20 场战绩保存在本机浏览器。</small></p>",b?"pause":"close")}function Is(){_("怎么玩","<p>点「喊同事」抽卡，拖到 ＋ 上拦文件。</p><p>同名同级，叠在一起升级。</p><p>横竖拼名字。丁牧是银卡，补个刘就升金。</p>"+M("rules","详细规则"),b?"pause":"close")}function Rs(){_("玩法说明","<h3>下班条件</h3><p>拦住文件，守到下班。漏单会掉血，红心全空就输了。</p><h3>摆牌</h3><p>开局有 10 人情，点「喊同事」抽卡。相同图标、相同等级可叠起来升级。</p><p>横竖拼名字。两字银卡，三字金卡。「黄可」补「可」，「可可」补「黄」，都能升成「黄可可」。</p><p>开局送一把钥匙，花人情喊同事有机会再拿。点锁开工位。拖动换位，长按金字管理。多余的卡可以撤回。</p><h3>击败主管</h3><p>打倒第 5、10 波的主管，各选一次强化。第 6 波起可以喝咖啡加速、点文件集火，或追踪羁绊补字。</p>"+ke()+"<h3>普通卡</h3><div class=directory>"+D.map(e=>Ce(b,e)).join("")+"</div>"+M("album","查看同事图鉴"),"help")}function Ds(){_("同事图鉴 · "+S.found.length+"/7",'<div class="directory">'+w.map((e,t)=>Ce(b,e,S.found.includes(t))).join("")+"</div><h3>办公室羁绊</h3>"+X.map(([e,t,s],i)=>'<div class="row"><div>'+(b?.active[i]?"✓ ":"")+e+"<span>"+t.map(n=>w[n]).join("、")+"</span></div></div>").join(""),"close")}
+function De(){At(),b=void 0,ht(),st.className="",st.innerHTML='<canvas id="scene"></canvas><section class="home"><div class="tools">'+M("music","播放音乐","square music-switch")+M("audio",N(S.sound?"sound":"mute"),"square","游戏音效")+M("settings",N("gear"),"square","设置")+'</div><div class="brand"><div class="kicker">★ OFF DUTY ★</div><h1>今天<span>准点走</span></h1><div class="subtitle"><i>✦</i> 喊上好友，准点下班 <i>✦</i></div></div><div class="menu">'+M("start",N("play")+"开始游戏","mainbtn start")+'<div class="tabs">'+M("album",N("card")+"同事图鉴","tab")+M("history",N("cup")+"历史战绩","tab")+M("help",N("book")+"玩法说明","tab")+'</div></div><div class="badges">'+w.map((e,t)=>'<span class="'+(S.found.includes(t)?"seen":"")+'">'+e+"</span>").join("")+"</div></section>",At=Os($("#scene")),updateMusicButton()}function Gt(){_("设置",M("music-setting","背景音乐　"+(S.music?"开启":"关闭"))+M("sound","游戏音效　"+(S.sound?"开启":"关闭"))+M("reduce","精简特效　"+(S.reduce?"开启":"关闭"))+M("link","复制游戏链接")+"<p><small>V0.9.20 · 单人独立闯关<br>图鉴与最近 20 场战绩保存在本机浏览器。</small></p>",b?"pause":"close")}function Is(){_("怎么玩","<p>点「喊同事」抽卡，拖到 ＋ 上拦文件。</p><p>同名同级，叠在一起升级。</p><p>横竖拼名字。丁牧是银卡，补个刘就升金。</p>"+M("rules","详细规则"),b?"pause":"close")}function Rs(){_("玩法说明","<h3>下班条件</h3><p>拦住文件，守到下班。漏单会掉血，红心全空就输了。</p><h3>摆牌</h3><p>开局有 10 人情，点「喊同事」抽卡。相同图标、相同等级可叠起来升级。</p><p>横竖拼名字。两字银卡，三字金卡。「黄可」补「可」，「可可」补「黄」，都能升成「黄可可」。</p><p>开局送一把钥匙，花人情喊同事有机会再拿。点锁开工位。拖动换位，长按金字管理。多余的卡可以撤回。</p><h3>击败主管</h3><p>打倒第 5、10 波的主管，各选一次强化。第 6 波起可以喝咖啡加速、点文件集火，或追踪羁绊补字。</p>"+ke()+"<h3>普通卡</h3><div class=directory>"+D.map(e=>Ce(b,e)).join("")+"</div>"+M("album","查看同事图鉴"),"help")}function Ds(){_("同事图鉴 · "+S.found.length+"/7",'<div class="directory">'+w.map((e,t)=>Ce(b,e,S.found.includes(t))).join("")+"</div><h3>办公室羁绊</h3>"+X.map(([e,t,s],i)=>'<div class="row"><div>'+(b?.active[i]?"✓ ":"")+e+"<span>"+t.map(n=>w[n]).join("、")+"</span></div></div>").join(""),"close")}
 function Ot(game, target=false, celebrate=false){
   A=-1
   const title=target?"选一位好友":"搞定主管！"
@@ -493,12 +501,13 @@ function Js(e){
     button.append(enemySprite(1))
     button.insertAdjacentHTML("beforeend","<strong>主管</strong><span class='boss-track'><i></i></span>")
   }
+  showBorrowedFace(button.querySelector("strong"),e,w)
   button.disabled=!e.advanced
   button.classList.toggle("focused",focused)
   button.ariaLabel=!e.advanced?"主管":focused?"取消集火":"集火主管"
-  button.querySelector("i").style.width=(100*boss.hp/boss.max)+"%"
+  button.querySelector("i").style.width=(100*(boss.hp-(boss.shield||0))/boss.max)+"%"
 }
-function Tt(e,t){!e.advanced||!t||!e.enemies.toggle(t)||(W&&ht(),nt(),wt(e.enemies.focus?"mark":"tap"),rt(e))}function rt(e){st.classList.toggle("simple",!e.advanced);const t=e.slots[A],s=e.owner[A]??-1,looseLetter=t&&s<0&&J(t),n=V?.ghost?V.over:void 0,o=ot?.isConnected?Number(ot.dataset.slot??-1):-1,a=A>=0?A:o,r=a>=0?e.preview(a,n??a):void 0;Et.paint(e,S.reduce,r?.source??null,r?.range??0,vt),Js(e);const c=e.availableLetters(),l=e.formation.tracking,f=l>=0?Dt(e,l):[],v=f.reduce((g,x)=>g+x.missing.length,0),d=f.filter(g=>g.missing.length).sort((g,x)=>g.missing.length-x.missing.length)[0];F(".roster",w.map((g,x)=>{const T=e.full(x),h=f.find(I=>I.h===x),m=h?.missing??e.missing(x,c),y=!T&&m.length===0,q=(T?"on":y?"waiting":"")+(e.priority===x||d?.h===x?" priority":"")+(h?" tracked":"");return'<button type="button" aria-label="'+g+'" data-hero="'+x+'" class="'+q+'">'+(T?g:nameMarkup(g,m))+"</button>"}).join("")),playCombat(e,S.sound?yt:null,wt,softenMusic),e.sound&&(wt(e.sound),e.sound=""),shift.updateStatus(e,B);$(j("team")).classList.toggle("following",l>=0),F(".guide",l>=0?e.active[l]?X[l][0]+" ✓":v?X[l][0]+" · 缺"+v+"字":"金字已齐 · 待上场":e.priority>=0?"优先补「"+e.missing(e.priority,c).join("、")+"」":"" ),F("#cash",String(Math.floor(e.cash+1e-6)));const keyBadge=$("#desk-keys")
+function Tt(e,t){!e.advanced||!t||!e.enemies.toggle(t)||(W&&ht(),nt(),wt(e.enemies.focus?"mark":"tap"),rt(e))}function rt(e){st.classList.toggle("simple",!e.advanced);const t=e.slots[A],s=e.owner[A]??-1,looseLetter=t&&s<0&&J(t),n=V?.ghost?V.over:void 0,o=ot?.isConnected?Number(ot.dataset.slot??-1):-1,a=A>=0?A:o,r=a>=0?e.preview(a,n??a):void 0;Et.paint(e,S.reduce,r?.source??null,r?.range??0,vt),paintImitation(Et.overlay,e,e.time+Math.min(.05,vt),S.reduce),Js(e);const c=e.availableLetters(),l=e.formation.tracking,f=l>=0?Dt(e,l):[],v=f.reduce((g,x)=>g+x.missing.length,0),d=f.filter(g=>g.missing.length).sort((g,x)=>g.missing.length-x.missing.length)[0];F(".roster",w.map((g,x)=>{const T=e.full(x),h=f.find(I=>I.h===x),m=h?.missing??e.missing(x,c),y=!T&&m.length===0,q=(T?"on":y?"waiting":"")+(e.priority===x||d?.h===x?" priority":"")+(h?" tracked":"");return'<button type="button" aria-label="'+g+'" data-hero="'+x+'" class="'+q+'">'+(T?g:nameMarkup(g,m))+"</button>"}).join("")),playCombat(e,S.sound?yt:null,wt,softenMusic),e.sound&&(wt(e.sound),e.sound=""),shift.updateStatus(e,B);$(j("team")).classList.toggle("following",l>=0),F(".guide",l>=0?e.active[l]?X[l][0]+" ✓":v?X[l][0]+" · 缺"+v+"字":"金字已齐 · 待上场":e.priority>=0?"优先补「"+e.missing(e.priority,c).join("、")+"」":"" ),F("#cash",String(Math.floor(e.cash+1e-6)));const keyBadge=$("#desk-keys")
   if(keyBadge.dataset.count!==String(e.keys)){
     keyBadge.hidden=!e.keys
     if(e.keys>0 && $("#notice").textContent.includes("钥匙"))$("#notice").textContent=""

@@ -1,3 +1,4 @@
+import {poseSupervisor} from "./office/supervisorArt.js";
 import { paintFeedback } from "./office/feedback.js";
 import {enemySprite} from "./office/enemies.js";
 import { walk as walkJob, arrows as officeArrows, trace as drawOfficeRoute } from "./office/route.js";
@@ -273,6 +274,7 @@ const h=[];let c=0;function l(d,p,m,g=31,x=1){let y=h[c++];return y||(y=new te(o
     C.scale.x*=1+.13*v
     C.scale.y*=1-.18*v
   }
+  if(b.boss&&!still&&d.imitation?.boss===b)poseSupervisor(C,d.imitation,y)
   if(P<.12)C.tint=16745604
   if(d.frozenUntil>y)C.tint=10084351
 
