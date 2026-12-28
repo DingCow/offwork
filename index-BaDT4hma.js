@@ -1,4 +1,4 @@
-import {paintImitation, showBorrowedFace} from "./office/supervisorArt.js";
+import {paintImitation} from "./office/supervisorArt.js";
 import {enterOffice, supervise, inRange} from "./office/supervisor.js";
 import {silverCap, goldCap, xpSteps, levelFor, levelFill, popUpgrade} from "./office/ranks.js";
 import {profiles as Je, thrust, secondaryPower, stampDamage, secondStampScale, copyMultiplier, goldenPair} from "./office/targeting.js";
@@ -499,9 +499,8 @@ function Js(e){
   if(!button.firstChild){
     button.className="threat-main boss"
     button.append(enemySprite(1))
-    button.insertAdjacentHTML("beforeend","<strong>主管</strong><span class='boss-track'><i></i></span>")
+    button.insertAdjacentHTML("beforeend","<span class='boss-track'><i></i></span>")
   }
-  showBorrowedFace(button.querySelector("strong"),e,w)
   button.disabled=!e.advanced
   button.classList.toggle("focused",focused)
   button.ariaLabel=!e.advanced?"主管":focused?"取消集火":"集火主管"

@@ -1,22 +1,7 @@
-import {worker} from './portraits.js'
 import {controlRadius} from './supervisor.js'
 
 const ink='#261935', light='#fff8da'
 const palette=['#ff9956','#da99ff','#68ffa1','#83ebff','#ffdc43','#87afff','#ff576b']
-// Keep the borrowed face out of the combat area, even on the top lane.
-export function showBorrowedFace(label,game,names){
-  const cast=game.imitation
-  const hero=cast?.boss===game.enemies.current && game.time-cast.time<1.4 ? cast.hero : -1
-  if(label.dataset.hero===String(hero))return
-  label.dataset.hero=hero
-  if(hero<0){
-    label.textContent='主管'
-    return
-  }
-  label.style.setProperty('--borrowed',palette[hero])
-  label.innerHTML=worker(names[hero],1,false)
-}
-
 // The body leads the gesture. Props and status marks are on the effects layer.
 export function poseSupervisor(sprite,cast,time) {
   if(!cast)return
