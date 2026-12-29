@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import {playCombat} from '../office/combat.js'
 import {enterOffice, supervise, inRange} from '../office/supervisor.js'
 
 function scene(seed,origin=15){
@@ -49,6 +50,7 @@ test('all seven gestures are reachable, copy cannot chain or prolong control',()
       supervise(g)
       const {hero,effect,time,until,boss}=g.imitation
       seen.add(hero)
+      assert.equal(g.castCue,hero)
       assert.notEqual(hero,last?.hero)
       if(hero===1){
         assert.ok([0,2,4,5].includes(effect))
@@ -75,4 +77,20 @@ test('all seven gestures are reachable, copy cannot chain or prolong control',()
 test('the local slow stays where the baton landed',()=>{
   assert.ok(inRange([100,100],[80,80]))
   assert.ok(!inRange([230,100],[80,80]))
+})
+
+test('arrival and cast survive other notifications but do not replay after unmuting',()=>{
+  const g=scene(21)
+  g.sound='late'
+  assert.equal(g.arrivalCue,true)
+  assert.equal(g.enemies.current.enteredAt,8)
+  playCombat(g,null)
+  assert.equal(g.arrivalCue,false)
+  g.time=9
+  supervise(g)
+  assert.equal(g.castCue,g.imitation.hero)
+  playCombat(g,null)
+  assert.equal(g.castCue,null)
+  assert.equal(g.sound,'late')
+  assert.equal(g.imitation.time,9)
 })

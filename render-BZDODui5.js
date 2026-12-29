@@ -274,6 +274,13 @@ const h=[];let c=0;function l(d,p,m,g=31,x=1){let y=h[c++];return y||(y=new te(o
     C.scale.x*=1+.13*v
     C.scale.y*=1-.18*v
   }
+  if(b.boss&&!p&&y-b.enteredAt<.65){
+    const landing=(y-b.enteredAt)/.65
+    const size=1+.34*(1-landing)
+    C.scale.x*=size
+    C.scale.y*=size
+    C.y+=5*Math.sin(landing*Math.PI)
+  }
   if(b.boss&&!still&&d.imitation?.boss===b)poseSupervisor(C,d.imitation,y)
   if(P<.12)C.tint=16745604
   if(d.frozenUntil>y)C.tint=10084351

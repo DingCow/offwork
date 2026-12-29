@@ -1,6 +1,8 @@
 // Same order as the roster. The supervisor must never consume a card roll.
 export const controlRadius = 115
 export function enterOffice(game, boss) {
+  boss.enteredAt = game.time
+  game.arrivalCue = true
   boss.nextCast = game.time + 1
   boss.roll = (game.seed ^ Math.imul(boss.origin, 2654435761)) >>> 0
 }
@@ -30,6 +32,7 @@ export function supervise(game) {
   const effect = hero === 1 ? previous : hero
   boss.nextCast = now + (boss.origin === 5 ? Infinity : boss.origin === 10 ? 12 : 8)
   const scale = boss.origin === 5 ? .55 : 1
+  game.castCue = hero
   const cast = game.imitation = {boss,hero,effect,time:now,at:boss.pt.slice()}
   if (effect === 0) {
     for (let i=0;i<2;i++) {

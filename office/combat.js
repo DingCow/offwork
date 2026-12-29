@@ -100,10 +100,37 @@ function impact(ctx, name, level) {
   pulse(ctx,'noise',heavy ? 2350 : 3800,700,.083,.32*level)
 }
 
+// Separate from the shared notification slot: a leak or merge can land on the same tick.
+function supervisorSound(ctx,arrival,hero){
+  if(arrival){
+    // Double alarm and a heavy landing.
+    for(const delay of [0,.22]){
+      pulse(ctx,'square',455,315,.18,.095,delay)
+      pulse(ctx,'triangle',910,630,.21,.14,delay)
+    }
+    pulse(ctx,'sine',212,52,.35,.38,.13)
+    pulse(ctx,'noise',2300,360,.18,.36,.13)
+  }
+  if(hero!=null){
+    const pitch=[790,1450,560,2050,1150,1680,940][hero]
+    pulse(ctx,'triangle',250,pitch,.26,.23)
+    pulse(ctx,'noise',880,4300,.21,.26)
+    pulse(ctx,'sine',pitch,pitch*.45,.29,.19,.14)
+  }
+}
+
 // Group simultaneous hits, favour contact over wind-up, and use real time
 // so double speed and area attacks do not produce a wall of sound.
 export function playCombat(game, ctx, notify, softenMusic) {
-  const {launchCue, impactCue} = game
+  const {launchCue, impactCue, arrivalCue, castCue} = game
+  if(arrivalCue || castCue!=null){
+    game.arrivalCue=false
+    game.castCue=null
+    if(ctx?.state==='running'){
+      softenMusic()
+      supervisorSound(ctx,arrivalCue,castCue)
+    }
+  }
   if (!launchCue && !impactCue) return
   game.launchCue = game.impactCue = null
   if (!ctx || ctx.state !== 'running') return

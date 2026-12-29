@@ -429,3 +429,8 @@ svg.item-icon{width:100%;height:100%;pointer-events:none;overflow:visible;filter
   content:"";position:absolute;inset:auto 0 0;height:1.6cqw;
   background:#88ffe1;transform-origin:left;transform:scaleX(var(--boost-left));
 }
+.threat-row .threat-main.boss.arriving{
+  border-color:#ffda64;
+  background:repeating-linear-gradient(-55deg,#8d203b 0 3cqw,#bb3344 3cqw 6cqw);
+  box-shadow:0 0 3cqw #ff7939,inset 0 0 0 .45cqw #621f40;
+}

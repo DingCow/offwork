@@ -102,18 +102,73 @@ function prop(c,id,p){
   }
 }
 
+// Keep the impact centred on the entrance. The boss walks out of the dust.
+function entrance(c,boss,age,reduced){
+  c.save()
+  c.translate(...boss.pt)
+  const p=reduced?.5:age
+  c.globalAlpha=Math.min(1,4*(1-age))
+  for(const side of [-1,1]){
+    for(let i=0;i<2;i++){
+      const x=side*(30+8*i+4*Math.sin(p*Math.PI*3))
+      const points=[[x+side*5,-11],[x,0],[x+side*5,11]]
+      stroke(c,points,ink,7)
+      stroke(c,points,i?'#ff5340':'#ffeb77',4)
+    }
+  }
+  if(!reduced){
+    c.globalAlpha=1-p
+    c.beginPath()
+    c.ellipse(0,17,17+63*p,6+18*p,0,0,Math.PI*2)
+    c.strokeStyle='#ffcf47'
+    c.lineWidth=5
+    c.stroke()
+    for(let i=0;i<14;i++){
+      const a=i*2*Math.PI/14
+      const r=25+45*p
+      c.fillStyle=i%2?'#fff9bf':'#ff6747'
+      c.fillRect(Math.cos(a)*r,Math.sin(a)*r*.6,5,5)
+    }
+  }
+  c.restore()
+}
+
+function spellBurst(c,x,y,hero,p,reduced){
+  c.save()
+  c.translate(x,y)
+  const r=27+16*p
+  c.globalAlpha*=1-p*.72
+  c.rotate(reduced?0:p*1.7)
+  for(let i=0;i<8;i++){
+    c.rotate(Math.PI/4)
+    const path=[[r-2,-6],[r+5,0],[r-2,6]]
+    stroke(c,path,ink,5)
+    stroke(c,path,palette[hero],3)
+    c.fillStyle=light
+    c.fillRect(r+6,-1,4,3)
+  }
+  c.restore()
+}
+
 export function paintImitation(canvas,game,time,reduced){
   const cast=game.imitation
-  if(!cast)return
-  const {boss,hero,effect,at,until}=cast
-  const age=time-cast.time
-  if(age>2.6&&(!boss.shield||game.enemies.current!==boss))return
+  const current=game.enemies.current
+  const arriving=current && time-current.enteredAt<1
+  const age=cast?time-cast.time:Infinity
+  if(!arriving && age>2.6 && !current?.shield)return
   const c=canvas.getContext('2d')
   c.save()
   c.setTransform(2,0,0,2,0,0)
   c.lineJoin=c.lineCap='round'
   c.globalAlpha=1
-  const live=game.enemies.current===boss
+  if(arriving){
+    entrance(c,current,time-current.enteredAt,reduced)
+    c.restore()
+    return
+  }
+  if(!cast){c.restore();return}
+  const {boss,hero,effect,at,until}=cast
+  const live=current===boss
   const [x,y]=live?boss.pt:at
   const p=reduced?.6:Math.min(1,age/.85)
   if(live&&boss.shield)shield(c,x,y)
@@ -146,10 +201,14 @@ export function paintImitation(canvas,game,time,reduced){
       for(const dx of [-8,0])stroke(c,[[a+dx,b+9],[a+dx+5,b+13],[a+dx,b+17]],palette[4])
     }
   }
-  if(age<1.18){
-    c.globalAlpha=Math.min(1,(1.18-age)*4)
+  if(age<1.65){
+    c.globalAlpha=Math.min(1,(1.65-age)*3)
+    spellBurst(c,x,y,hero,reduced?.4:Math.min(1,age/1.3),reduced)
     c.save()
     c.translate(x,y)
+    const size=reduced?1.18:1.23+.19*Math.sin(Math.PI*p)
+    c.scale(size,size)
+    if(x>305 && [2,4,6].includes(hero))c.scale(-1,1)
     prop(c,hero,p)
     c.restore()
     if(hero===1){
