@@ -6,7 +6,7 @@ import {enemies as Rt, waves as gt, enemySprite, settleWave} from "./office/enem
 import { pauseMusic, resumeMusic, musicActive, updateMusicButton, softenMusic } from "./office/music.js?v=098";
 import { Perk as H, perks as Y, unitPerks as $e, PerkDraft } from "./office/perks.js";
 import { rewardPanel, revealReward, friendPanel } from "./office/rewards.js";
-import { recordHit } from "./office/feedback.js";
+import { recordHit, coffeeDuration, coffeeFeedback } from "./office/feedback.js";
 import { playCombat } from "./office/combat.js";
 import * as inspectCard from "./office/inspect.js?v=0919";
 import { recruitRules, rollLetter, pickLetter } from "./office/recruit.js";
@@ -248,9 +248,9 @@ refresh(preferred=[]){
 preview(t,s){const i=this.slots[t];if(!i||!this.open.has(s))return;if(this.owner[t]>=0){const o=this.formation.plan(t,s);return o.error?void 0:{source:Ft(o.to),range:this.attackStats(this.leaders[o.h],o.to[0]).range}}if(this.owner[s]>=0)return;if(D.includes(i.name))return{source:ct(s),range:this.attackStats(i,s).range};}canMerge(t,s){return t.name===s.name&&t.lv===s.lv&&D.includes(t.name)&&t.lv<silverCap}move(t,s){const i=this.slots[t],n=this.slots[s];return!i||t===s||this.status!=="run"?"":this.owner[t]>=0?this.formation.move(t,s):this.owner[s]>=0?completeName(this,t,this.owner[s],w[this.owner[s]]):s<0?i.locked?"金字已锁定，请先解锁":!this.team.some(a=>a>=0)&&D.includes(i.name)&&this.slots.filter(o=>o&&D.includes(o.name)).length===1?"至少保留一个道具":(this.slots[t]=null,this.earn(qe(i)*2),this.refresh(),""):s<20&&!this.open.has(s)?this.keys?"点锁开工位，再放卡":"喊同事有机会拿到钥匙":(n&&this.canMerge(i,n)?(n.lv++,this.slots[t]=null,this.sound="merge",n.upgradedAt=this.time):(this.slots[t]=n,this.slots[s]=i),this.refresh(),"")}
 drinkCoffee(){
   if(!this.started || !this.advanced || this.status!=="run" || this.time<this.coffeeReady)return false
-  this.coffee=this.time+8
+  this.coffee=this.time+coffeeDuration
   this.coffeeReady=this.time+30*.8**this.buff[H.Flex]
-  this.say("全员咖啡续命！")
+  this.sound="coffee"
   return true
 }
 pick(t,s){return this.build.pick(t,s)}favourProgress=0
@@ -414,7 +414,7 @@ function toggleMusic(settings){
     else Q("浏览器未能开启声音")
   }
 }
-function wt(e){if(!S.sound||!yt||!e)return;if(shift.play(yt,e))return;const t=yt;({merge:[440,554,659,880],boss:[247,196,165],bossCast:[262,165,131],warning:[523,523],block:[740,554],mark:[659,988],gold0:[392,523,659],gold1:[988,740,988],gold2:[196,98,65],gold3:[1175,1568,1976],gold4:[523,784,1046],gold5:[880,1318],gold6:[330,220,147],evolve:[659,784,988,1318],combo:[392,494,587,784,988],late:[196,147],win:[523,659,784,1046],ping:[659,880],draw:[523],done:[523,784]}[e]||[390]).forEach((i,n)=>{const o=t.currentTime+n*.08,a=t.createOscillator(),r=t.createGain();a.type=e==="gold3"||e==="gold5"?"sine":"triangle",a.frequency.value=i,a.connect(r),r.connect(t.destination),r.gain.setValueAtTime(e==="done"?.125:.09,o),r.gain.exponentialRampToValueAtTime(.001,o+.14),a.start(o),a.stop(o+.15)})}function M(e,t,s="sub",i=""){return'<button class="'+s+'" data-action="'+e+'" '+(i?'aria-label="'+i+'"':"")+">"+t+"</button>"}function _(e,t,s="close"){ie(),dt(),clearTimeout(Xt),$("#notice").textContent="",st.inert=!0,W=!0,b&&pauseMusic(),Re.innerHTML='<section class="sheet" role="dialog" aria-label="'+e+'">'+(s?M(s,N("close"),"square close","关闭"):"")+"<h2>"+e+"</h2>"+t+"</section>",$(".sheet").scrollTop=0}function ht(restartMusic=false){
+function wt(e){if(!S.sound||!yt||!e)return;if(shift.play(yt,e))return;const t=yt;({merge:[440,554,659,880],boss:[247,196,165],bossCast:[262,165,131],warning:[523,523],block:[740,554],mark:[659,988],gold0:[392,523,659],gold1:[988,740,988],gold2:[196,98,65],gold3:[1175,1568,1976],gold4:[523,784,1046],gold5:[880,1318],gold6:[330,220,147],evolve:[659,784,988,1318],combo:[392,494,587,784,988],late:[196,147],win:[523,659,784,1046],coffee:[659,988,1318],ping:[659,880],draw:[523],done:[523,784]}[e]||[390]).forEach((i,n)=>{const o=t.currentTime+n*.08,a=t.createOscillator(),r=t.createGain();a.type=e==="gold3"||e==="gold5"?"sine":"triangle",a.frequency.value=i,a.connect(r),r.connect(t.destination),r.gain.setValueAtTime(e==="done"?.125:.09,o),r.gain.exponentialRampToValueAtTime(.001,o+.14),a.start(o),a.stop(o+.15)})}function M(e,t,s="sub",i=""){return'<button class="'+s+'" data-action="'+e+'" '+(i?'aria-label="'+i+'"':"")+">"+t+"</button>"}function _(e,t,s="close"){ie(),dt(),clearTimeout(Xt),$("#notice").textContent="",st.inert=!0,W=!0,b&&pauseMusic(),Re.innerHTML='<section class="sheet" role="dialog" aria-label="'+e+'">'+(s?M(s,N("close"),"square close","关闭"):"")+"<h2>"+e+"</h2>"+t+"</section>",$(".sheet").scrollTop=0}function ht(restartMusic=false){
   st.inert=false
   Re.innerHTML=""
   W=false
@@ -519,9 +519,11 @@ function Tt(e,t){!e.advanced||!t||!e.enemies.toggle(t)||(W&&ht(),nt(),wt(e.enemi
   }
   F(j("draw"),e.build.pending?"领取金字<small>内部推荐 · 免费</small>":e.gold.free?"免费喊同事<small>"+(e.gold.lucky?"出金率提升 · ":"")+"剩 "+e.gold.free+" 次</small>":"喊同事<small>"+(e.cash+1e-6<e.price?"还差 "+(e.price-Math.floor(e.cash+1e-6))+" 人情":"人情 "+e.price)+(e.buff[H.Referral]?" · 内推 "+e.build.referralProgress+"/5":"")+"</small>"),$(j("draw")).classList.toggle("free",e.gold.free>0||e.build.pending),F(j("speed"),Mt+"×")
   const cooldown=Math.ceil(e.coffeeReady-e.time)
-  F(j("coffee"),(cooldown>0?"<span>"+cooldown+"s</span>":N("coffee"))+"喝咖啡")
-  $(j("coffee")).disabled=!e.advanced||cooldown>0
-  let L=e.until>e.time?e.banner:e.build.vacation?"全员带薪休假 · 冻结 "+Math.ceil(e.build.holidayUntil-e.time)+" 秒":e.frozenUntil>e.time?"需求冻结中":e.coffee>e.time?"咖啡生效中":e.empty<0?"卡槽满了，先合并或撤回一张卡":"";if(t&&!looseLetter)L=s>=0?e.displayName(s):"撤回可得 "+2*qe(t)+" 人情";n!==void 0&&r&&(L="绿色路段可命中");const G=s>=0&&n!==void 0&&n>=0?e.formation.plan(A,n):void 0;G&&(L=G.error||(G.displaced.length?"松手换位 · 其他卡移到原工位":"松手换位")),s>=0&&n===void 0&&(L="拖动换位 · 长按管理");const k=!!t&&J(t)&&(e.advanced||s>=0)&&n===void 0;if($(".bar").hidden=k,$(".unit-actions").hidden=!k,k){const g=e.formation.locked(A);F(".unit-actions",(s>=0?M("rotate",N("rotate")+"旋转","tool"):"")+M("protect",N("lock")+(g?"解锁":"锁定"),g?"tool protected":"tool")+M("manage",s>=0?"拆分 / 撤回":"管理金字","tool")+M("clear",N("close"),"tool","取消选择"))}const U=!t&&e.started&&n===void 0?e.enemies.focus:void 0;if(!t&&e.started&&n===void 0){if(U)L=M("clear-mark","","focus-hint","取消集火")}if(!e.advanced){
+  const cup=$(j("coffee"))
+  F(j("coffee"),e.coffee>e.time?N("coffee")+"全员加速":(cooldown>0?"<span>"+cooldown+"s</span>":N("coffee"))+"喝咖啡")
+  cup.disabled=!e.advanced||cooldown>0
+  coffeeFeedback(e,cup,Et.overlay,S.reduce)
+  let L=e.until>e.time?e.banner:e.build.vacation?"全员带薪休假 · 冻结 "+Math.ceil(e.build.holidayUntil-e.time)+" 秒":e.frozenUntil>e.time?"需求冻结中":e.empty<0?"卡槽满了，先合并或撤回一张卡":"";if(t&&!looseLetter)L=s>=0?e.displayName(s):"撤回可得 "+2*qe(t)+" 人情";n!==void 0&&r&&(L="绿色路段可命中");const G=s>=0&&n!==void 0&&n>=0?e.formation.plan(A,n):void 0;G&&(L=G.error||(G.displaced.length?"松手换位 · 其他卡移到原工位":"松手换位")),s>=0&&n===void 0&&(L="拖动换位 · 长按管理");const k=!!t&&J(t)&&(e.advanced||s>=0)&&n===void 0;if($(".bar").hidden=k,$(".unit-actions").hidden=!k,k){const g=e.formation.locked(A);F(".unit-actions",(s>=0?M("rotate",N("rotate")+"旋转","tool"):"")+M("protect",N("lock")+(g?"解锁":"锁定"),g?"tool protected":"tool")+M("manage",s>=0?"拆分 / 撤回":"管理金字","tool")+M("clear",N("close"),"tool","取消选择"))}const U=!t&&e.started&&n===void 0?e.enemies.focus:void 0;if(!t&&e.started&&n===void 0){if(U)L=M("clear-mark","","focus-hint","取消集火")}if(!e.advanced){
   const hand=e.slots.slice(20).filter(Boolean)
   const letter=t??hand.find(J)
   $(".roster").classList.toggle("relevant",!!letter&&J(letter))

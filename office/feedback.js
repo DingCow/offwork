@@ -114,3 +114,38 @@ export function paintFeedback(ctx,game,time,reduced) {
   healthBars(ctx,game)
   ctx.restore()
 }
+
+// Show the boost on its own control so selecting a card can't hide it.
+export const coffeeDuration = 8
+export function coffeeFeedback(game,button,canvas,reduced){
+  const remaining=game.coffee-game.time
+  button.classList.toggle('boosting',remaining>0)
+  if(remaining<=0)return
+  button.style.setProperty('--boost-left',remaining/coffeeDuration)
+  const age=coffeeDuration-remaining
+  if(reduced || age>=.85)return
+  const ctx=canvas.getContext('2d')
+  ctx.save()
+  ctx.setTransform(2,0,0,2,0,0)
+  ctx.lineJoin='round'
+  for(const [i,h] of game.team.entries()){
+    if(h<0 && (!game.slots[i] || game.owner[i]>=0 || game.slots[i].name.length===1))continue
+    const [x,y]=game.origin(i)
+    const p=Math.max(0,(age-.15*(1-y/416))/.7)
+    ctx.globalAlpha=Math.max(0,1-p**3)
+    ctx.beginPath()
+    ctx.moveTo(x-8,y-6-16*p)
+    ctx.lineTo(x,y-13-16*p)
+    ctx.lineTo(x+8,y-6-16*p)
+    ctx.moveTo(x-8,y+1-16*p)
+    ctx.lineTo(x,y-6-16*p)
+    ctx.lineTo(x+8,y+1-16*p)
+    ctx.strokeStyle='#602745'
+    ctx.lineWidth=7
+    ctx.stroke()
+    ctx.strokeStyle='#fff070'
+    ctx.lineWidth=4
+    ctx.stroke()
+  }
+  ctx.restore()
+}

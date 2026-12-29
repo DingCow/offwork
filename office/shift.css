@@ -419,3 +419,13 @@ svg.item-icon{width:100%;height:100%;pointer-events:none;overflow:visible;filter
   .reward .perk-bottom{min-height:34px}
   .reward .perk-bottom button{padding:5px 10px}
 }
+
+.controls button.boosting:disabled{
+  position:relative;opacity:1;filter:none;color:#422039;background:#ffdc76;
+  box-shadow:inset 0 -1.6cqw #b55f39,0 0 3cqw #ffbb5366;
+  overflow:hidden;letter-spacing:0;
+}
+.controls button.boosting::after{
+  content:"";position:absolute;inset:auto 0 0;height:1.6cqw;
+  background:#88ffe1;transform-origin:left;transform:scaleX(var(--boost-left));
+}
